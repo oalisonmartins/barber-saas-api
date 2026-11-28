@@ -1,11 +1,11 @@
 {
   "compilerOptions": {
     "target": "es2017",
-    "types": [
-      "node"
-    ],
     "lib": [
       "esnext"
+    ],
+    "typeRoots": [
+      "./src/@types"
     ],
     "allowJs": true,
     "noEmit": true,
