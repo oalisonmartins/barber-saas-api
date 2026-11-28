@@ -1,7 +1,10 @@
 import type { FastifyRequest } from "fastify";
 import jwt from "jsonwebtoken";
-import { InvalidAccessTokenError, MissingAccessTokenError } from "@/errors";
-import { AccessDeniedError } from "@/errors/access-denied-error";
+import {
+  InvalidAccessTokenError,
+  MissingAccessTokenError,
+  UnauthenticatedUserError,
+} from "@/errors";
 import { AuthenticatedHeaderSchema } from "@/schemas";
 
 interface PayloadJwt extends jwt.JwtPayload {
@@ -12,7 +15,7 @@ export const authenticationMiddleware = async (req: FastifyRequest) => {
   const { data, success } = AuthenticatedHeaderSchema.safeParse(req.headers);
 
   if (!success) {
-    throw new AccessDeniedError();
+    throw new UnauthenticatedUserError();
   }
 
   const [, accessToken] = data.authorization.split(" ");

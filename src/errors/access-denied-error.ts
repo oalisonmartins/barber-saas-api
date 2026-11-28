@@ -1,8 +1,9 @@
-export class AccessDeniedError extends Error {
+import { ForbiddenError } from "./http/forbidden-error";
+
+export class AccessDeniedError extends ForbiddenError {
   readonly code = "ACCESS_DENIED";
 
   constructor() {
-    super("Acesso negado: usuário não autenticado.");
-    this.name = new.target.name;
+    super("Acesso negado.");
   }
 }

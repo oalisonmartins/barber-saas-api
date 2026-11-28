@@ -1,8 +1,9 @@
-export class UserAlreadyExistsError extends Error {
+import { ConflictError } from "./http/conflict-error";
+
+export class UserAlreadyExistsError extends ConflictError {
   readonly code = "USER_ALREADY_EXISTS";
 
   constructor() {
     super("Usuário já existente.");
-    this.name = new.target.name;
   }
 }

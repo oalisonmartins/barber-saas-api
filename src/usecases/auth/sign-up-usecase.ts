@@ -32,7 +32,7 @@ export class SignUpUseCase {
       .returning();
 
     if (!user) {
-      throw new UnexpectedError();
+      throw new UnexpectedError("Erro ao criar usuário no banco de dados.");
     }
 
     const accessToken = jwt.sign(
