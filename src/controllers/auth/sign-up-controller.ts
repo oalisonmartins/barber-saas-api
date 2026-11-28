@@ -4,20 +4,14 @@ import { SignUpUseCase } from "@/usecases/auth/sign-up-usecase";
 
 export class SignUpController {
   async handle(
-    request: FastifyRequest<{ Body: SignUpSchemaInput }>,
+    req: FastifyRequest<{ Body: SignUpSchemaInput }>,
     reply: FastifyReply,
   ) {
-    const { name, email, password, passwordConfirmation } = request.body;
+    const input = req.body;
 
-    const signUpUseCase = new SignUpUseCase();
+    const SignUp = new SignUpUseCase();
+    const { accessToken } = await SignUp.execute(input);
 
-    const tokens = await signUpUseCase.execute({
-      name,
-      email,
-      password,
-      passwordConfirmation,
-    });
-
-    return reply.status(201).send(tokens);
+    return reply.status(201).send({ accessToken });
   }
 }

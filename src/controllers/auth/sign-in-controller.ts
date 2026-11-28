@@ -1,5 +1,5 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
-import { SignInSchema, type SignInSchemaInput } from "@/schemas";
+import type { SignInSchemaInput } from "@/schemas";
 import { SignInUseCase } from "@/usecases/auth/sign-in-usecase";
 
 export class SignInController {
@@ -7,19 +7,11 @@ export class SignInController {
     req: FastifyRequest<{ Body: SignInSchemaInput }>,
     reply: FastifyReply,
   ) {
-    const { email, password } = req.body;
+    const input = req.body;
 
-    await SignInSchema.parseAsync({ email, password });
+    const SignIn = new SignInUseCase();
+    const { accessToken } = await SignIn.execute(input);
 
-    const signInUseCase = new SignInUseCase();
-
-    const tokens = await signInUseCase.execute({
-      email,
-      password,
-    });
-
-    return reply.status(200).send({
-      tokens,
-    });
+    return reply.status(200).send({ accessToken });
   }
 }
