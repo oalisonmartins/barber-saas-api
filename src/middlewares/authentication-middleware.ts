@@ -1,50 +1,34 @@
-import type { FastifyReply, FastifyRequest } from "fastify";
+import type { FastifyRequest } from "fastify";
 import jwt from "jsonwebtoken";
+import { InvalidAccessTokenError, MissingAccessTokenError } from "@/errors";
+import { AccessDeniedError } from "@/errors/access-denied-error";
 import { AuthenticatedHeaderSchema } from "@/schemas";
 
-interface JwtPayload {
+interface PayloadJwt extends jwt.JwtPayload {
   sub: string;
 }
 
-export const authenticationMiddleware = async (
-  req: FastifyRequest,
-  reply: FastifyReply,
-) => {
+export const authenticationMiddleware = async (req: FastifyRequest) => {
   const { data, success } = AuthenticatedHeaderSchema.safeParse(req.headers);
 
   if (!success) {
-    return reply.status(401).send({
-      statusCode: 401,
-      code: "USER_NOT_AUTHENTICATED",
-      error: "Unauthorized",
-      message: "Usuário não autenticado.",
-    });
+    throw new AccessDeniedError();
   }
 
   const [, accessToken] = data.authorization.split(" ");
 
   if (!accessToken) {
-    return reply.status(401).send({
-      statusCode: 401,
-      code: "MISSING_ACCESS_TOKEN",
-      error: "Unauthorized",
-      message: "O token de acesso está faltando.",
-    });
+    throw new MissingAccessTokenError();
   }
 
   try {
-    const { sub } = jwt.verify(
+    const payload = jwt.verify(
       accessToken,
       String(process.env.JWT_SECRET),
-    ) as JwtPayload;
+    ) as PayloadJwt;
 
-    req.userId = sub;
+    req.userId = payload.sub;
   } catch {
-    return reply.status(401).send({
-      statusCode: 401,
-      code: "INVALID_ACCESS_TOKEN",
-      error: "Unauthorized",
-      message: "Token de acesso inválido.",
-    });
+    throw new InvalidAccessTokenError();
   }
 };

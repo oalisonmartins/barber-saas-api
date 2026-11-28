@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm";
 import jwt from "jsonwebtoken";
 import { db } from "@/db";
 import { users } from "@/db/schema";
+import { UnexpectedError, UserAlreadyExistsError } from "@/errors";
 import type { SignUpSchemaInput } from "@/schemas";
 
 export class SignUpUseCase {
@@ -16,7 +17,7 @@ export class SignUpUseCase {
       .limit(1);
 
     if (existentUser) {
-      throw new Error("Usuário já existente.");
+      throw new UserAlreadyExistsError();
     }
 
     const passwordHash = await bcrypt.hash(password, 8);
@@ -31,7 +32,7 @@ export class SignUpUseCase {
       .returning();
 
     if (!user) {
-      throw new Error("Erro ao criar conta. Tente novamente mais tarde");
+      throw new UnexpectedError();
     }
 
     const accessToken = jwt.sign(

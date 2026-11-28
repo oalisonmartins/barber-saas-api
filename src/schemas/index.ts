@@ -15,13 +15,10 @@ export const SignUpSchema = z
       .nonempty("A confirmação de senha é obrigatória.")
       .min(8, "Sua confirmação de senha deve ter no mínimo 8 caracteres."),
   })
-  .refine(
-    ({ password, passwordConfirmation }) => password === passwordConfirmation,
-    {
-      error: "As senhas não coincidem.",
-      path: ["password", "passwordConfirmation"],
-    },
-  );
+  .refine((fields) => fields.password === fields.passwordConfirmation, {
+    error: "As senhas não coincidem.",
+    path: ["password", "passwordConfirmation"],
+  });
 
 export type SignUpSchemaInput = z.infer<typeof SignUpSchema>;
 

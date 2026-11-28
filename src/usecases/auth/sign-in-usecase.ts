@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm";
 import jwt from "jsonwebtoken";
 import { db } from "@/db";
 import { users } from "@/db/schema";
+import { InvalidCredentialsError } from "@/errors";
 import type { SignInSchemaInput } from "@/schemas";
 
 export class SignInUseCase {
@@ -15,7 +16,7 @@ export class SignInUseCase {
       .where(eq(users.email, email));
 
     if (!existentUser) {
-      throw new Error("E-mail e/ou senha inválidos.");
+      throw new InvalidCredentialsError();
     }
 
     const isPasswordMatch = await bcrypt.compare(
@@ -24,7 +25,7 @@ export class SignInUseCase {
     );
 
     if (!isPasswordMatch) {
-      throw new Error("E-mail e/ou senha inválidos.");
+      throw new InvalidCredentialsError();
     }
 
     const accessToken = jwt.sign(

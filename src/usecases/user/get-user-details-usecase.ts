@@ -1,6 +1,7 @@
 import { eq, getColumns } from "drizzle-orm";
 import { db } from "@/db";
 import { subscriptions, users } from "@/db/schema";
+import { UserNotFoundError } from "@/errors";
 import type { GetUserDetailsSchemaInput } from "@/schemas";
 
 export class GetUserDetailsUseCase {
@@ -20,7 +21,7 @@ export class GetUserDetailsUseCase {
       .leftJoin(subscriptions, eq(subscriptions.userId, input.userId));
 
     if (!user) {
-      throw new Error("Usuário não encontrado.");
+      throw new UserNotFoundError();
     }
 
     return { user };
