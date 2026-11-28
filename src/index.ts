@@ -1,26 +1,31 @@
 import "dotenv/config";
 
+import fastifyCors from "@fastify/cors";
+
+import Fastify from "fastify";
 import {
   serializerCompiler,
   validatorCompiler,
-  type ZodTypeProvider,
 } from "fastify-type-provider-zod";
-
-import Fastify from "fastify";
-import fastifyCors from "@fastify/cors";
-import { router } from "./routes.js";
+import { routes } from "./routes";
 
 const app = Fastify({ logger: true });
 
 app.setValidatorCompiler(validatorCompiler);
 app.setSerializerCompiler(serializerCompiler);
 
-app.register(router, { prefix: "/health" });
+app.setNotFoundHandler(() => ({
+  statusCode: 404,
+  code: "ROUTE_NOT_FOUND",
+  message: "Rota não encontrada.",
+}));
 
 await app.register(fastifyCors, {
   origin: ["http://localhost:3333"],
   credentials: true,
 });
+
+app.register(routes);
 
 try {
   await app.listen({
