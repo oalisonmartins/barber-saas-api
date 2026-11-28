@@ -1,8 +1,12 @@
 {
   "compilerOptions": {
     "target": "es2017",
-    "types": ["node"],
-    "lib": ["esnext"],
+    "types": [
+      "node"
+    ],
+    "lib": [
+      "esnext"
+    ],
     "allowJs": true,
     "noEmit": true,
     "esModuleInterop": true,
@@ -14,10 +18,17 @@
     "verbatimModuleSyntax": true,
     "isolatedModules": true,
     "skipLibCheck": true,
+    "noUncheckedIndexedAccess": true,
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": [
+        "./src/*"
+      ]
     }
   },
-  "include": ["**/*.ts"],
-  "exclude": ["node_modules"]
+  "include": [
+    "**/*.ts"
+  ],
+  "exclude": [
+    "node_modules"
+  ]
 }
