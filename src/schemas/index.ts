@@ -36,3 +36,17 @@ export const SignInSchema = z.object({
 });
 
 export type SignInSchemaInput = z.infer<typeof SignInSchema>;
+
+export const AuthenticatedHeaderSchema = z.object({
+  authorization: z
+    .string()
+    .regex(/^Bearer .+$/, "Header de autorização inválido."),
+});
+
+export const GetUserDetailsSchema = z.object({
+  userId: z
+    .uuid("Digite um ID válido.")
+    .nonempty("O ID do usuário é obrigatório."),
+});
+
+export type GetUserDetailsSchemaInput = z.infer<typeof GetUserDetailsSchema>;
