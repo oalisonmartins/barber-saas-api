@@ -19,6 +19,10 @@ export class GetUserDetailsUseCase {
       .where(eq(users.id, input.userId))
       .leftJoin(subscriptions, eq(subscriptions.userId, input.userId));
 
+    if (!user) {
+      throw new Error("Usuário não encontrado.");
+    }
+
     return { user };
   }
 }
