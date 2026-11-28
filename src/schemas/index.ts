@@ -40,10 +40,19 @@ export const AuthenticatedHeaderSchema = z.object({
     .regex(/^Bearer .+$/, "Header de autorização inválido."),
 });
 
+export const AuthenticatedUserIdSchema = z
+  .uuid("Digite um ID válido.")
+  .nonempty("O ID do usuário é obrigatório.");
+
 export const GetUserDetailsSchema = z.object({
-  userId: z
-    .uuid("Digite um ID válido.")
-    .nonempty("O ID do usuário é obrigatório."),
+  userId: AuthenticatedUserIdSchema,
 });
 
 export type GetUserDetailsSchemaInput = z.infer<typeof GetUserDetailsSchema>;
+
+export const UpdateUserInfosSchema = z.object({
+  name: z.string("Digite um nome válido.").optional(),
+  address: z.string("Digite um endereço válido.").optional(),
+});
+
+export type UpdateUserInfosSchemaInput = z.infer<typeof UpdateUserInfosSchema>;
