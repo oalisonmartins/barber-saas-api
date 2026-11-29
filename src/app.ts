@@ -114,9 +114,7 @@ export const buildApp = () => {
     credentials: true,
   });
 
-  app.register(routes, {
-    prefix: "v1",
-  });
+  app.register(routes, { prefix: "v1" });
 
   return app;
 };

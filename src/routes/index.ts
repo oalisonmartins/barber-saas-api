@@ -1,8 +1,8 @@
 import type { FastifyInstance } from "fastify";
 import { authRoutes } from "./auth";
-import { userRoutes } from "./user";
+import { professionalsRoutes } from "./professionals";
 
 export const routes = async (app: FastifyInstance) => {
   app.register(authRoutes);
-  app.register(userRoutes);
+  app.register(professionalsRoutes);
 };
