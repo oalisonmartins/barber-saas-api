@@ -2,28 +2,28 @@ import bcrypt from "bcryptjs";
 import { eq } from "drizzle-orm";
 import jwt from "jsonwebtoken";
 import { db } from "@/db";
-import { users } from "@/db/schema";
-import { UnexpectedError, UserAlreadyExistsError } from "@/errors";
-import type { SignUpSchemaInput } from "@/schemas";
+import { professionals } from "@/db/schema";
+import { ExistentProfessionalAccountError, UnexpectedError } from "@/errors";
+import type { SignUpInput } from "@/schemas/types";
 
 export class SignUpUseCase {
-  async execute(input: SignUpSchemaInput) {
+  async execute(input: SignUpInput) {
     const { name, email, password } = input;
 
-    const [existentUser] = await db
+    const [existentProfessionalAccount] = await db
       .select()
-      .from(users)
-      .where(eq(users.email, email))
+      .from(professionals)
+      .where(eq(professionals.email, email))
       .limit(1);
 
-    if (existentUser) {
-      throw new UserAlreadyExistsError();
+    if (existentProfessionalAccount) {
+      throw new ExistentProfessionalAccountError();
     }
 
     const passwordHash = await bcrypt.hash(password, 8);
 
-    const [user] = await db
-      .insert(users)
+    const [professional] = await db
+      .insert(professionals)
       .values({
         name,
         email,
@@ -31,18 +31,20 @@ export class SignUpUseCase {
       })
       .returning();
 
-    if (!user) {
-      throw new UnexpectedError("Erro ao criar usuário no banco de dados.");
+    if (!professional) {
+      throw new UnexpectedError(
+        "Erro ao criar profissional no banco de dados.",
+      );
     }
 
     const accessToken = jwt.sign(
       {
-        name: user.name,
-        email: user.email,
+        name: professional.name,
+        email: professional.email,
       },
       String(process.env.JWT_SECRET),
       {
-        subject: user.id,
+        subject: professional.id,
         expiresIn: "30d",
       },
     );

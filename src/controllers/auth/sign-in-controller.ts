@@ -1,10 +1,10 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
-import type { SignInSchemaInput } from "@/schemas";
+import type { SignInInput } from "@/schemas/types";
 import { SignInUseCase } from "@/usecases/auth/sign-in-usecase";
 
 export class SignInController {
   async handle(
-    req: FastifyRequest<{ Body: SignInSchemaInput }>,
+    req: FastifyRequest<{ Body: SignInInput }>,
     reply: FastifyReply,
   ) {
     const input = req.body;

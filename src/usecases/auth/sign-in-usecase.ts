@@ -2,26 +2,27 @@ import bcrypt from "bcryptjs";
 import { eq } from "drizzle-orm";
 import jwt from "jsonwebtoken";
 import { db } from "@/db";
-import { users } from "@/db/schema";
+import { professionals } from "@/db/schema";
 import { InvalidCredentialsError } from "@/errors";
-import type { SignInSchemaInput } from "@/schemas";
+import type { SignInInput } from "@/schemas/types";
 
 export class SignInUseCase {
-  async execute(input: SignInSchemaInput) {
+  async execute(input: SignInInput) {
     const { email, password } = input;
 
-    const [existentUser] = await db
+    const [existentProfessionalAccount] = await db
       .select()
-      .from(users)
-      .where(eq(users.email, email));
+      .from(professionals)
+      .where(eq(professionals.email, email))
+      .limit(1);
 
-    if (!existentUser) {
+    if (!existentProfessionalAccount) {
       throw new InvalidCredentialsError();
     }
 
     const isPasswordMatch = await bcrypt.compare(
       password,
-      existentUser.passwordHash,
+      existentProfessionalAccount.passwordHash,
     );
 
     if (!isPasswordMatch) {
@@ -30,12 +31,12 @@ export class SignInUseCase {
 
     const accessToken = jwt.sign(
       {
-        name: existentUser.name,
-        email: existentUser.email,
+        name: existentProfessionalAccount.name,
+        email: existentProfessionalAccount.email,
       },
       String(process.env.JWT_SECRET),
       {
-        subject: existentUser.id,
+        subject: existentProfessionalAccount.id,
         expiresIn: "30d",
       },
     );
