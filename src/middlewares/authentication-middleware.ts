@@ -3,7 +3,7 @@ import jwt from "jsonwebtoken";
 import {
   InvalidAccessTokenError,
   MissingAccessTokenError,
-  UnauthenticatedUserError,
+  UnauthenticatedProfessionalError,
 } from "@/errors";
 import { AuthenticatedHeaderSchema } from "@/schemas";
 
@@ -15,7 +15,7 @@ export const authenticationMiddleware = async (req: FastifyRequest) => {
   const { data, success } = AuthenticatedHeaderSchema.safeParse(req.headers);
 
   if (!success) {
-    throw new UnauthenticatedUserError();
+    throw new UnauthenticatedProfessionalError();
   }
 
   const [, accessToken] = data.authorization.split(" ");
@@ -30,7 +30,7 @@ export const authenticationMiddleware = async (req: FastifyRequest) => {
       String(process.env.JWT_SECRET),
     ) as PayloadJwt;
 
-    req.userId = payload.sub;
+    req.professionalId = payload.sub;
   } catch {
     throw new InvalidAccessTokenError();
   }
