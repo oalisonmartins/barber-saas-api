@@ -10,7 +10,9 @@
       "**",
       "!drizzle/meta",
       "!node_modules",
-      "!dist"
+      "!dist",
+      "!.agents",
+      "!.claude"
     ]
   },
   "formatter": {
