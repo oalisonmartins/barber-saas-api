@@ -6,6 +6,17 @@ import {
   validatorCompiler,
 } from "fastify-type-provider-zod";
 import { ZodError } from "zod";
+import { BcryptPasswordHasher } from "./modules/auth/adapters/bcrypt-password-hasher";
+import { DrizzleCredentialsRepository } from "./modules/auth/adapters/drizzle-credentials-repository";
+import { makeAuthenticationMiddleware } from "./modules/auth/adapters/http/authentication-middleware";
+import { authRoutes } from "./modules/auth/adapters/http/routes";
+import { JwtAccessTokenService } from "./modules/auth/adapters/jwt-access-token-service";
+import { SignInUseCase } from "./modules/auth/application/sign-in-usecase";
+import { SignUpUseCase } from "./modules/auth/application/sign-up-usecase";
+import { DrizzleProfessionalAccountsRepository } from "./modules/professionals/adapters/drizzle-professional-accounts-repository";
+import { professionalsRoutes } from "./modules/professionals/adapters/http/routes";
+import { GetProfessionalAccountInfosUseCase } from "./modules/professionals/application/get-professional-account-infos-usecase";
+import { UpdateProfessionalAccountInfosUseCase } from "./modules/professionals/application/update-professional-account-infos-usecase";
 import {
   BadRequestError,
   ConflictError,
@@ -13,8 +24,16 @@ import {
   InternalServerError,
   NotFoundError,
   UnauthorizedError,
-} from "./errors/http";
-import { routes } from "./routes";
+} from "./shared/errors";
+
+const errorCategories = [
+  [BadRequestError, 400, "Bad Request"],
+  [UnauthorizedError, 401, "Unauthorized"],
+  [ForbiddenError, 403, "Forbidden Error"],
+  [NotFoundError, 404, "Not Found"],
+  [ConflictError, 409, "Conflict"],
+  [InternalServerError, 500, "Internal Server Error"],
+] as const;
 
 export const buildApp = () => {
   const app = Fastify({
@@ -51,59 +70,16 @@ export const buildApp = () => {
       });
     }
 
-    if (error instanceof BadRequestError) {
-      return reply.status(400).send({
-        statusCode: 400,
-        code: error.code,
-        error: "Bad Request",
-        message: error.message,
-        path: req.url,
-      });
-    }
-    if (error instanceof ForbiddenError) {
-      return reply.status(403).send({
-        statusCode: 403,
-        code: error.code,
-        error: "Forbidden Error",
-        message: error.message,
-        path: req.url,
-      });
-    }
-    if (error instanceof UnauthorizedError) {
-      return reply.status(401).send({
-        statusCode: 401,
-        code: error.code,
-        error: "Unauthorized",
-        message: error.message,
-        path: req.url,
-      });
-    }
-    if (error instanceof InternalServerError) {
-      return reply.status(500).send({
-        statusCode: 500,
-        code: error.code,
-        error: "Internal Server Error",
-        message: error.message,
-        path: req.url,
-      });
-    }
-    if (error instanceof ConflictError) {
-      return reply.status(409).send({
-        statusCode: 409,
-        code: error.code,
-        error: "Conflict",
-        message: error.message,
-        path: req.url,
-      });
-    }
-    if (error instanceof NotFoundError) {
-      return reply.status(404).send({
-        statusCode: 404,
-        code: error.code,
-        error: "Not Found",
-        message: error.message,
-        path: req.url,
-      });
+    for (const [Category, statusCode, label] of errorCategories) {
+      if (error instanceof Category) {
+        return reply.status(statusCode).send({
+          statusCode,
+          code: error.code,
+          error: label,
+          message: error.message,
+          path: req.url,
+        });
+      }
     }
 
     return reply.send(error);
@@ -114,7 +90,27 @@ export const buildApp = () => {
     credentials: true,
   });
 
-  app.register(routes, { prefix: "v1" });
+  const credentials = new DrizzleCredentialsRepository();
+  const hasher = new BcryptPasswordHasher();
+  const tokens = new JwtAccessTokenService(String(process.env.JWT_SECRET));
+  const professionalAccounts = new DrizzleProfessionalAccountsRepository();
+
+  app.register(authRoutes, {
+    prefix: "v1",
+    signUp: new SignUpUseCase(credentials, hasher, tokens),
+    signIn: new SignInUseCase(credentials, hasher, tokens),
+  });
+
+  app.register(professionalsRoutes, {
+    prefix: "v1",
+    authenticate: makeAuthenticationMiddleware(tokens),
+    getAccountInfos: new GetProfessionalAccountInfosUseCase(
+      professionalAccounts,
+    ),
+    updateAccountInfos: new UpdateProfessionalAccountInfosUseCase(
+      professionalAccounts,
+    ),
+  });
 
   return app;
 };
