@@ -10,7 +10,9 @@ interface CreateUserRequest {
 
 export class CreateUserService {
   async execute(input: CreateUserRequest) {
-    const { name, email, password } = input;
+    const name = input.name?.trim();
+    const email = input.email?.trim().toLowerCase();
+    const password = input.password;
 
     if (!name || !email || !password) {
       throw new Error("Some fields is missing to create user.");
