@@ -1,4 +1,4 @@
-import { InternalServerError } from "./categories";
+import { InternalServerError } from "./internal-server-error";
 
 export class UnexpectedError extends InternalServerError {
   readonly code = "UNEXPECTED";

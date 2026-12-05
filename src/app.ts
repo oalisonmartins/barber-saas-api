@@ -6,17 +6,17 @@ import {
   validatorCompiler,
 } from "fastify-type-provider-zod";
 import { ZodError } from "zod";
-import { BcryptPasswordHasher } from "./modules/auth/adapters/bcrypt-password-hasher";
-import { DrizzleCredentialsRepository } from "./modules/auth/adapters/drizzle-credentials-repository";
 import { makeAuthenticationMiddleware } from "./modules/auth/adapters/http/authentication-middleware";
 import { authRoutes } from "./modules/auth/adapters/http/routes";
-import { JwtAccessTokenService } from "./modules/auth/adapters/jwt-access-token-service";
-import { SignInUseCase } from "./modules/auth/application/sign-in-usecase";
-import { SignUpUseCase } from "./modules/auth/application/sign-up-usecase";
-import { DrizzleProfessionalAccountsRepository } from "./modules/professionals/adapters/drizzle-professional-accounts-repository";
+import { DrizzleCredentialsRepository } from "./modules/auth/adapters/repositories/drizzle-credentials-repository";
+import { BcryptPasswordHasher } from "./modules/auth/adapters/services/bcrypt-password-hasher";
+import { JwtAccessTokenService } from "./modules/auth/adapters/services/jwt-access-token-service";
+import { SignInUseCase } from "./modules/auth/application/usecases/sign-in-usecase";
+import { SignUpUseCase } from "./modules/auth/application/usecases/sign-up-usecase";
 import { professionalsRoutes } from "./modules/professionals/adapters/http/routes";
-import { GetProfessionalAccountInfosUseCase } from "./modules/professionals/application/get-professional-account-infos-usecase";
-import { UpdateProfessionalAccountInfosUseCase } from "./modules/professionals/application/update-professional-account-infos-usecase";
+import { DrizzleProfessionalAccountsRepository } from "./modules/professionals/adapters/repositories/drizzle-professional-accounts-repository";
+import { GetProfessionalAccountInfosUseCase } from "./modules/professionals/application/usecases/get-professional-account-infos-usecase";
+import { UpdateProfessionalAccountInfosUseCase } from "./modules/professionals/application/usecases/update-professional-account-infos-usecase";
 import {
   BadRequestError,
   ConflictError,
@@ -90,26 +90,36 @@ export const buildApp = () => {
     credentials: true,
   });
 
-  const credentials = new DrizzleCredentialsRepository();
-  const hasher = new BcryptPasswordHasher();
-  const tokens = new JwtAccessTokenService(String(process.env.JWT_SECRET));
-  const professionalAccounts = new DrizzleProfessionalAccountsRepository();
+  const credentialsRepository = new DrizzleCredentialsRepository();
+  const passwordHasher = new BcryptPasswordHasher();
+  const accessTokenService = new JwtAccessTokenService(
+    String(process.env.JWT_SECRET),
+  );
+  const professionalAccountsRepository =
+    new DrizzleProfessionalAccountsRepository();
 
   app.register(authRoutes, {
     prefix: "v1",
-    signUp: new SignUpUseCase(credentials, hasher, tokens),
-    signIn: new SignInUseCase(credentials, hasher, tokens),
+    signUpUseCase: new SignUpUseCase(
+      credentialsRepository,
+      passwordHasher,
+      accessTokenService,
+    ),
+    signInUseCase: new SignInUseCase(
+      credentialsRepository,
+      passwordHasher,
+      accessTokenService,
+    ),
   });
 
   app.register(professionalsRoutes, {
     prefix: "v1",
-    authenticate: makeAuthenticationMiddleware(tokens),
-    getAccountInfos: new GetProfessionalAccountInfosUseCase(
-      professionalAccounts,
+    authenticationMiddleware: makeAuthenticationMiddleware(accessTokenService),
+    getProfessionalAccountInfosUseCase: new GetProfessionalAccountInfosUseCase(
+      professionalAccountsRepository,
     ),
-    updateAccountInfos: new UpdateProfessionalAccountInfosUseCase(
-      professionalAccounts,
-    ),
+    updateProfessionalAccountInfosUseCase:
+      new UpdateProfessionalAccountInfosUseCase(professionalAccountsRepository),
   });
 
   return app;

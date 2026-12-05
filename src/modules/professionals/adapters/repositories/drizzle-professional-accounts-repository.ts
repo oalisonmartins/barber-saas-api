@@ -1,10 +1,10 @@
 import { eq } from "drizzle-orm";
-import { db } from "@/shared/infra/db";
-import { professionals } from "@/shared/infra/db/schema";
 import type {
   ProfessionalAccountChanges,
   ProfessionalAccountsRepository,
-} from "../application/ports";
+} from "@/modules/professionals/application/ports/repositories/professional-accounts-repository";
+import { db } from "@/shared/infra/db";
+import { professionals } from "@/shared/infra/db/schema";
 
 const accountColumns = {
   id: professionals.id,

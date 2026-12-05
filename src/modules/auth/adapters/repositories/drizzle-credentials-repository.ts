@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
+import type { CredentialsRepository } from "@/modules/auth/application/ports/repositories/credentials-repository";
 import { db } from "@/shared/infra/db";
 import { professionals } from "@/shared/infra/db/schema";
-import type { CredentialsRepository } from "../application/ports";
 
 export class DrizzleCredentialsRepository implements CredentialsRepository {
   async findByEmail(email: string) {

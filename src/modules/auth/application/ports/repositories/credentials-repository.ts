@@ -13,13 +13,3 @@ export interface CredentialsRepository {
     passwordHash: string;
   }): Promise<ProfessionalCredentials | undefined>;
 }
-
-export interface PasswordHasher {
-  hash(password: string): Promise<string>;
-  compare(password: string, hash: string): Promise<boolean>;
-}
-
-export interface AccessTokenService {
-  issue(professional: { id: string; name: string; email: string }): string;
-  verify(accessToken: string): string;
-}

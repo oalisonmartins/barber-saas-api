@@ -4,22 +4,22 @@ import {
   AuthenticatedHeaderSchema,
   AuthenticatedProfessionalIdSchema,
 } from "@/modules/auth/adapters/http/schemas";
-import type { GetProfessionalAccountInfosUseCase } from "../../application/get-professional-account-infos-usecase";
-import type { UpdateProfessionalAccountInfosUseCase } from "../../application/update-professional-account-infos-usecase";
+import type { GetProfessionalAccountInfosUseCase } from "@/modules/professionals/application/usecases/get-professional-account-infos-usecase";
+import type { UpdateProfessionalAccountInfosUseCase } from "@/modules/professionals/application/usecases/update-professional-account-infos-usecase";
 import { UpdateProfessionalAccountInfosSchema } from "./schemas";
 
 export interface ProfessionalsRoutesOptions {
-  authenticate: preHandlerAsyncHookHandler;
-  getAccountInfos: GetProfessionalAccountInfosUseCase;
-  updateAccountInfos: UpdateProfessionalAccountInfosUseCase;
+  authenticationMiddleware: preHandlerAsyncHookHandler;
+  getProfessionalAccountInfosUseCase: GetProfessionalAccountInfosUseCase;
+  updateProfessionalAccountInfosUseCase: UpdateProfessionalAccountInfosUseCase;
 }
 
 export async function professionalsRoutes(
   app: FastifyInstance,
   {
-    authenticate,
-    getAccountInfos,
-    updateAccountInfos,
+    authenticationMiddleware,
+    getProfessionalAccountInfosUseCase,
+    updateProfessionalAccountInfosUseCase,
   }: ProfessionalsRoutesOptions,
 ) {
   const router = app.withTypeProvider<ZodTypeProvider>();
@@ -32,7 +32,7 @@ export async function professionalsRoutes(
         summary: "Detalhes do profissional",
         headers: AuthenticatedHeaderSchema,
       },
-      preHandler: authenticate,
+      preHandler: authenticationMiddleware,
     },
     async (req, reply) => {
       const professionalId = AuthenticatedProfessionalIdSchema.parse(
@@ -41,7 +41,7 @@ export async function professionalsRoutes(
 
       return reply
         .status(200)
-        .send(await getAccountInfos.execute(professionalId));
+        .send(await getProfessionalAccountInfosUseCase.execute(professionalId));
     },
   );
 
@@ -54,7 +54,7 @@ export async function professionalsRoutes(
         headers: AuthenticatedHeaderSchema,
         body: UpdateProfessionalAccountInfosSchema,
       },
-      preHandler: authenticate,
+      preHandler: authenticationMiddleware,
     },
     async (req, reply) => {
       const professionalId = AuthenticatedProfessionalIdSchema.parse(
@@ -63,7 +63,12 @@ export async function professionalsRoutes(
 
       return reply
         .status(201)
-        .send(await updateAccountInfos.execute(professionalId, req.body));
+        .send(
+          await updateProfessionalAccountInfosUseCase.execute(
+            professionalId,
+            req.body,
+          ),
+        );
     },
   );
 }

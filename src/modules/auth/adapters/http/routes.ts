@@ -1,17 +1,17 @@
 import type { FastifyInstance } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
-import type { SignInUseCase } from "../../application/sign-in-usecase";
-import type { SignUpUseCase } from "../../application/sign-up-usecase";
+import type { SignInUseCase } from "@/modules/auth/application/usecases/sign-in-usecase";
+import type { SignUpUseCase } from "@/modules/auth/application/usecases/sign-up-usecase";
 import { SignInSchema, SignUpSchema } from "./schemas";
 
 export interface AuthRoutesOptions {
-  signUp: SignUpUseCase;
-  signIn: SignInUseCase;
+  signUpUseCase: SignUpUseCase;
+  signInUseCase: SignInUseCase;
 }
 
 export async function authRoutes(
   app: FastifyInstance,
-  { signUp, signIn }: AuthRoutesOptions,
+  { signUpUseCase, signInUseCase }: AuthRoutesOptions,
 ) {
   const router = app.withTypeProvider<ZodTypeProvider>();
 
@@ -25,7 +25,7 @@ export async function authRoutes(
       },
     },
     async (req, reply) =>
-      reply.status(201).send(await signUp.execute(req.body)),
+      reply.status(201).send(await signUpUseCase.execute(req.body)),
   );
 
   router.post(
@@ -38,6 +38,6 @@ export async function authRoutes(
       },
     },
     async (req, reply) =>
-      reply.status(200).send(await signIn.execute(req.body)),
+      reply.status(200).send(await signInUseCase.execute(req.body)),
   );
 }

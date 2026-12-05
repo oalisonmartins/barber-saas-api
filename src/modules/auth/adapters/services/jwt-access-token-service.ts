@@ -1,5 +1,5 @@
 import jwt from "jsonwebtoken";
-import type { AccessTokenService } from "../application/ports";
+import type { AccessTokenService } from "@/modules/auth/application/ports/services/access-token-service";
 
 export class JwtAccessTokenService implements AccessTokenService {
   constructor(private readonly secret: string) {}
