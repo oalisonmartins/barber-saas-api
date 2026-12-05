@@ -1,37 +1,29 @@
 import "dotenv/config";
 
-import fastifyCors from "@fastify/cors";
+import cors from "cors";
+import express, {
+  type NextFunction,
+  type Request,
+  type Response,
+} from "express";
+import { router } from "./routes";
 
-import Fastify from "fastify";
-import {
-  serializerCompiler,
-  validatorCompiler,
-} from "fastify-type-provider-zod";
-import { routes } from "./routes";
+const app = express();
 
-const app = Fastify({ logger: true });
+app.use(cors({ origin: ["http://localhost:3333"], credentials: true }));
+app.use(express.json());
 
-app.setValidatorCompiler(validatorCompiler);
-app.setSerializerCompiler(serializerCompiler);
+app.use(router);
 
-app.setNotFoundHandler(() => ({
-  statusCode: 404,
-  code: "ROUTE_NOT_FOUND",
-  message: "Rota não encontrada.",
-}));
-
-await app.register(fastifyCors, {
-  origin: ["http://localhost:3333"],
-  credentials: true,
+app.use((_req: Request, res: Response) => {
+  res.status(404).json({ message: "Rota não encontrada." });
 });
 
-app.register(routes);
+app.use((error: Error, _req: Request, res: Response, _next: NextFunction) => {
+  console.error(error);
+  res.status(500).json({ message: "Ops, ocorreu um erro inesperado." });
+});
 
-try {
-  await app.listen({
-    port: Number(process.env.PORT) || 3333,
-  });
-} catch (err) {
-  app.log.error(err);
-  process.exit(1);
-}
+const port = Number(process.env.PORT) || 3333;
+
+app.listen(port, () => console.log(`App rodando na porta ${port}`));
