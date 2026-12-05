@@ -1,5 +1,5 @@
 import type { Request, Response } from "express";
-import { UserDetailService } from "@/services/UserDetailService";
+import { UserDetailService } from "@/services/user/UserDetailService";
 
 export class UserDetailController {
   async handle(req: Request, res: Response) {

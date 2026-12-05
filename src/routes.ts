@@ -1,8 +1,8 @@
 import { Router } from "express";
-import { AuthUserController } from "@/controllers/AuthUserController";
-import { UserDetailController } from "@/controllers/UserDetailController";
+import { AuthUserController } from "@/controllers/user/AuthUserController";
+import { UserDetailController } from "@/controllers/user/UserDetailController";
 import { isAuthenticated } from "@/middlewares/is-authenticated";
-import { CreateUserController } from "./controllers/CreateUserController";
+import { CreateUserController } from "./controllers/user/CreateUserController";
 
 export const router = Router();
 

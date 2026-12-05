@@ -16,7 +16,7 @@ export class AuthUserService {
 
     const user = await db.query.users.findFirst({
       where: { email },
-      with: { subscriptions: true },
+      with: { subscription: true },
     });
 
     if (!user) {
@@ -40,10 +40,10 @@ export class AuthUserService {
         name: user.name,
         email: user.email,
         accessToken,
-        subscriptions: user.subscriptions
+        subscription: user.subscription
           ? {
-              id: user.subscriptions.id,
-              status: user.subscriptions.status,
+              id: user.subscription.id,
+              status: user.subscription.status,
             }
           : null,
       },

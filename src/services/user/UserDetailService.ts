@@ -14,7 +14,7 @@ export class UserDetailService {
 
     const user = await db.query.users.findFirst({
       where: { id: userId },
-      with: { subscriptions: { orderBy: { createdAt: "desc" } } },
+      with: { subscription: true },
       columns: { passwordHash: false },
     });
 
@@ -24,11 +24,11 @@ export class UserDetailService {
           name: user.name,
           email: user.email,
           address: user.address,
-          subscriptions: user.subscriptions
+          subscription: user.subscription
             ? {
-                id: user.subscriptions.id,
-                status: user.subscriptions.status,
-                priceId: user.subscriptions.priceId,
+                id: user.subscription.id,
+                status: user.subscription.status,
+                priceId: user.subscription.priceId,
               }
             : null,
         }

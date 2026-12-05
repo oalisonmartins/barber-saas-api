@@ -1,33 +1,44 @@
 import { defineRelations } from "drizzle-orm";
 import * as schema from "./schema";
 
-export const relations = defineRelations(schema, (relationBuilder) => ({
-  users: {
-    subscriptions: relationBuilder.one.subscriptions(),
-    haircuts: relationBuilder.many.haircuts(),
-    services: relationBuilder.many.services(),
-  },
-  subscriptions: {
-    user: relationBuilder.one.users({
-      from: relationBuilder.subscriptions.userId,
-      to: relationBuilder.users.id,
-    }),
-  },
+export const relations = defineRelations(schema, (r) => ({
   haircuts: {
-    user: relationBuilder.one.users({
-      from: relationBuilder.haircuts.userId,
-      to: relationBuilder.users.id,
+    user: r.one.users({
+      from: r.haircuts.userId,
+      to: r.users.id,
+      alias: "haircuts_userId_users_id",
     }),
-    services: relationBuilder.many.services(),
+    users: r.many.users({
+      from: r.haircuts.id.through(r.services.haircutId),
+      to: r.users.id.through(r.services.userId),
+      alias: "haircuts_id_users_id_via_services",
+    }),
+    services: r.one.services(),
+  },
+  users: {
+    haircutsUserId: r.one.haircuts({
+      alias: "haircuts_userId_users_id",
+    }),
+    haircutsViaServices: r.many.haircuts({
+      alias: "haircuts_id_users_id_via_services",
+    }),
+    services: r.one.services(),
+    subscription: r.one.subscriptions(),
   },
   services: {
-    user: relationBuilder.one.users({
-      from: relationBuilder.services.userId,
-      to: relationBuilder.users.id,
+    haircut: r.one.haircuts({
+      from: r.services.haircutId,
+      to: r.haircuts.id,
     }),
-    haircut: relationBuilder.one.haircuts({
-      from: relationBuilder.services.haircutId,
-      to: relationBuilder.haircuts.id,
+    user: r.one.users({
+      from: r.services.userId,
+      to: r.users.id,
+    }),
+  },
+  subscriptions: {
+    user: r.one.users({
+      from: r.subscriptions.userId,
+      to: r.users.id,
     }),
   },
 }));
