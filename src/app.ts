@@ -43,12 +43,15 @@ export const buildApp = () => {
   app.setValidatorCompiler(validatorCompiler);
   app.setSerializerCompiler(serializerCompiler);
 
-  app.setNotFoundHandler(() => ({
-    statusCode: 404,
-    code: "ROUTE_NOT_FOUND",
-    error: "Not Found",
-    message: "Rota não encontrada.",
-  }));
+  app.setNotFoundHandler((req, reply) => {
+    return reply.status(404).send({
+      statusCode: 404,
+      code: "ROUTE_NOT_FOUND",
+      error: "Not Found",
+      message: "Rota não encontrada.",
+      path: req.url,
+    });
+  });
 
   app.setErrorHandler((error, req, reply) => {
     if (hasZodFastifySchemaValidationErrors(error)) {
