@@ -10,17 +10,10 @@ interface CreateUserRequest {
 
 export class CreateUserService {
   async execute(input: CreateUserRequest) {
-    const name = input.name?.trim();
+    const { name, email, password } = input;
 
-    if (!name) {
-      throw new Error("Name is required.");
-    }
-
-    const email = input.email?.trim().toLowerCase();
-    const password = input.password?.trim().toLowerCase();
-
-    if (!email || !password) {
-      throw new Error("Email or password is missing.");
+    if (!name || !email || !password) {
+      throw new Error("Some fields is missing to create user.");
     }
 
     const existentUser = await db.query.users.findFirst({
@@ -43,6 +36,12 @@ export class CreateUserService {
       throw new Error("User creation failed.");
     }
 
-    return user;
+    return {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      createdAt: user.createdAt,
+      updatedAt: user.updatedAt,
+    };
   }
 }
