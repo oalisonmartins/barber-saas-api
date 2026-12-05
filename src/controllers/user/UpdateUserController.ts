@@ -12,6 +12,6 @@ export class UpdateUserController {
       data: { name, address },
     });
 
-    return res.status(201).json({ user });
+    return res.status(200).json({ user });
   }
 }

@@ -5,14 +5,19 @@ import { users } from "@/db/schema";
 interface UpdateUserRequest {
   userId: string;
   data: {
-    name: string;
-    address: string;
+    name?: string;
+    address?: string;
   };
 }
 
 export class UpdateUserService {
   async execute(input: UpdateUserRequest) {
     const userId = input.userId;
+    const { name, address } = input.data;
+
+    if (!name && !address) {
+      throw new Error("No fields provided to update.");
+    }
 
     const user = await db.query.users.findFirst({
       where: { id: userId },
@@ -21,8 +26,6 @@ export class UpdateUserService {
     if (!user) {
       throw new Error("No user found to update.");
     }
-
-    const { name, address } = input.data;
 
     const [updatedUser] = await db
       .update(users)
