@@ -1,29 +1,39 @@
 import "dotenv/config";
 
 import cors from "cors";
-import express, {
+import Express, {
   type NextFunction,
   type Request,
   type Response,
 } from "express";
+
 import { router } from "./routes";
 
-const app = express();
+const app = Express();
 
-app.use(cors({ origin: ["http://localhost:3333"], credentials: true }));
-app.use(express.json());
+app.use(Express.json());
+app.use(cors());
 
 app.use(router);
 
-app.use((_req: Request, res: Response) => {
-  res.status(404).json({ message: "Rota não encontrada." });
+app.use((error: Error, req: Request, res: Response, _next: NextFunction) => {
+  if (error instanceof Error) {
+    return res.status(400).json({
+      statusCode: 400,
+      message: error.message,
+      path: `${req.method} ${req.url}`,
+    });
+  }
+
+  return res.status(500).json({
+    statusCode: 500,
+    message: "Internal server error.",
+    path: `${req.method} ${req.url}`,
+  });
 });
 
-app.use((error: Error, _req: Request, res: Response, _next: NextFunction) => {
-  console.error(error);
-  res.status(500).json({ message: "Ops, ocorreu um erro inesperado." });
+const port = process.env.PORT ?? 3333;
+
+app.listen(port, () => {
+  console.log(`API rodando na porta ${port}!!`);
 });
-
-const port = Number(process.env.PORT) || 3333;
-
-app.listen(port, () => console.log(`App rodando na porta ${port}`));
