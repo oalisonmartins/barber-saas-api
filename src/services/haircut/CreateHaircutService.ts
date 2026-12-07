@@ -22,7 +22,11 @@ export class CreateHaircutService {
       }),
     ]);
 
-    if (userHaircutsCount >= 4 && user?.subscription?.status !== "active") {
+    if (!user) {
+      throw new Error("Unauthorized: User not found.");
+    }
+
+    if (userHaircutsCount >= 4 && !user.subscription) {
       throw new Error("Free users cannot create more than 3 haircuts.");
     }
 
