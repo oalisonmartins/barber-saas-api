@@ -2,6 +2,7 @@ import { Router } from "express";
 import { AuthUserController } from "@/controllers/user/AuthUserController";
 import { UserDetailController } from "@/controllers/user/UserDetailController";
 import { isAuthenticated } from "@/middlewares/is-authenticated";
+import { CreateHaircutController } from "./controllers/haircut/CreateHaircutController";
 import { CreateUserController } from "./controllers/user/CreateUserController";
 import { UpdateUserController } from "./controllers/user/UpdateUserController";
 
@@ -11,3 +12,5 @@ router.post("/users", new CreateUserController().handle);
 router.post("/session", new AuthUserController().handle);
 router.get("/me", isAuthenticated, new UserDetailController().handle);
 router.patch("/users", isAuthenticated, new UpdateUserController().handle);
+
+router.post("/haircuts", isAuthenticated, new CreateHaircutController().handle);
