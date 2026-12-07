@@ -23,7 +23,7 @@ export class CreateHaircutService {
     ]);
 
     if (!user) {
-      throw new Error("Unauthorized: User not found.");
+      throw new Error("Authenticated user not found.");
     }
 
     if (userHaircutsCount >= 4 && !user.subscription) {
