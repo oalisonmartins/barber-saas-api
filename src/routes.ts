@@ -4,6 +4,7 @@ import { UserDetailController } from "@/controllers/user/UserDetailController";
 import { isAuthenticated } from "@/middlewares/is-authenticated";
 import { CreateHaircutController } from "./controllers/haircut/CreateHaircutController";
 import { ListHaircutsController } from "./controllers/haircut/ListHaircutsController";
+import { UpdateHaircutController } from "./controllers/haircut/UpdateHaircutController";
 import { CreateUserController } from "./controllers/user/CreateUserController";
 import { UpdateUserController } from "./controllers/user/UpdateUserController";
 
@@ -16,3 +17,8 @@ router.patch("/users", isAuthenticated, new UpdateUserController().handle);
 
 router.post("/haircuts", isAuthenticated, new CreateHaircutController().handle);
 router.get("/haircuts", isAuthenticated, new ListHaircutsController().handle);
+router.patch(
+  "/haircuts/:haircutId",
+  isAuthenticated,
+  new UpdateHaircutController().handle,
+);
