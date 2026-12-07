@@ -12,6 +12,7 @@ export class ListHaircutsService {
         userId,
         isActive: isActive === "true" || isActive === true,
       },
+      orderBy: { createdAt: "desc" },
     });
 
     return haircuts;
