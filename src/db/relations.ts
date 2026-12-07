@@ -6,23 +6,12 @@ export const relations = defineRelations(schema, (r) => ({
     user: r.one.users({
       from: r.haircuts.userId,
       to: r.users.id,
-      alias: "haircuts_userId_users_id",
     }),
-    users: r.many.users({
-      from: r.haircuts.id.through(r.services.haircutId),
-      to: r.users.id.through(r.services.userId),
-      alias: "haircuts_id_users_id_via_services",
-    }),
-    services: r.one.services(),
+    services: r.many.services(),
   },
   users: {
-    haircutsUserId: r.one.haircuts({
-      alias: "haircuts_userId_users_id",
-    }),
-    haircutsViaServices: r.many.haircuts({
-      alias: "haircuts_id_users_id_via_services",
-    }),
-    services: r.one.services(),
+    haircuts: r.many.haircuts(),
+    services: r.many.services(),
     subscription: r.one.subscriptions(),
   },
   services: {
