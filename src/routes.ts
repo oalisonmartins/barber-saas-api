@@ -4,7 +4,7 @@ import { GetUserDetailsController } from "@/controllers/user/GetUserDetailsContr
 import { isAuthenticated } from "@/middlewares/is-authenticated";
 import { AppointmentController } from "./controllers/appointment/AppointmentController";
 import { HaircutController } from "./controllers/haircut/HaircutController";
-import { GetSubscriptionController } from "./controllers/subscription/GetSubscriptionController";
+import { SubscriptionController } from "./controllers/subscription/SubscriptionController";
 import { CreateUserController } from "./controllers/user/CreateUserController";
 import { UpdateUserController } from "./controllers/user/UpdateUserController";
 import { CreateAppointmentService } from "./services/appointment/CreateAppointmentService";
@@ -15,6 +15,7 @@ import { GetHaircutDetailsService } from "./services/haircut/GetHaircutDetailsSe
 import { GetHaircutsCountService } from "./services/haircut/GetHaircutsCountService";
 import { GetHaircutsListService } from "./services/haircut/GetHaircutsListService";
 import { UpdateHaircutService } from "./services/haircut/UpdateHaircutService";
+import { GetSubscriptionService } from "./services/subscription/GetSubscriptionService";
 
 export const router = Router();
 
@@ -37,7 +38,9 @@ router.get("/haircuts/:haircutId", isAuthenticated, haircutController.getDetails
 router.get("/haircuts/count", isAuthenticated, haircutController.getCount);
 router.get("/haircuts", isAuthenticated, haircutController.getList);
 
-router.get("/subscription", isAuthenticated, new GetSubscriptionController().handle);
+const subscriptionController = new SubscriptionController(new GetSubscriptionService());
+
+router.get("/subscription", isAuthenticated, subscriptionController.get);
 
 const appointmentController = new AppointmentController(
   new CreateAppointmentService(),
