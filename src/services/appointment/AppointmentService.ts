@@ -1,7 +1,8 @@
 import { and, eq } from "drizzle-orm";
+import { DEFAULT_TIMEZONE } from "@/constants/appointment";
 import { db } from "@/db";
 import { appointments } from "@/db/schema";
-import { toMinutes } from "@/helpers/to-minutes";
+import { hasAppointmentsConflict } from "@/helpers/has-appointments-conflict";
 import type {
   CreateAppointmentInput,
   GetAppointmentsListInput,
@@ -38,10 +39,13 @@ export class AppointmentService {
     }
 
     const datetime = new Date(appointmentDate);
-    const timeZone = "America/Sao_Paulo";
 
-    const date = datetime.toLocaleDateString("sv-SE", { timeZone });
-    const time = datetime.toLocaleTimeString("pt-BR", { timeZone });
+    const date = datetime.toLocaleDateString("sv-SE", {
+      timeZone: DEFAULT_TIMEZONE,
+    });
+    const time = datetime.toLocaleTimeString("pt-BR", {
+      timeZone: DEFAULT_TIMEZONE,
+    });
 
     const sameDayAppointments = await db.query.appointments.findMany({
       where: {
@@ -51,17 +55,7 @@ export class AppointmentService {
       with: { haircut: { columns: { durationInMinutes: true } } },
     });
 
-    const start = toMinutes(time);
-    const end = start + haircutToSchedule.durationInMinutes;
-
-    const hasConflict = sameDayAppointments.some((other) => {
-      const otherStart = toMinutes(other.time);
-      const otherEnd = otherStart + (other.haircut?.durationInMinutes ?? 0);
-
-      return start <= otherEnd && otherStart <= end;
-    });
-
-    if (hasConflict) {
+    if (hasAppointmentsConflict(time, haircutToSchedule.durationInMinutes, sameDayAppointments)) {
       throw new Error("Existing appointment in schedule.");
     }
 
@@ -116,10 +110,13 @@ export class AppointmentService {
     }
 
     const datetime = appointmentDate ? new Date(appointmentDate) : undefined;
-    const timeZone = "America/Sao_Paulo";
 
-    const date = datetime?.toLocaleDateString("sv-SE", { timeZone });
-    const time = datetime?.toLocaleTimeString("pt-BR", { timeZone });
+    const date = datetime?.toLocaleDateString("sv-SE", {
+      timeZone: DEFAULT_TIMEZONE,
+    });
+    const time = datetime?.toLocaleTimeString("pt-BR", {
+      timeZone: DEFAULT_TIMEZONE,
+    });
 
     if (appointmentDate || haircutId) {
       const haircut = await db.query.haircuts.findFirst({
@@ -143,17 +140,13 @@ export class AppointmentService {
         with: { haircut: { columns: { durationInMinutes: true } } },
       });
 
-      const start = toMinutes(time ?? appointment.time);
-      const end = start + haircut.durationInMinutes;
-
-      const hasConflict = sameDayAppointments.some((other) => {
-        const otherStart = toMinutes(other.time);
-        const otherEnd = otherStart + (other.haircut?.durationInMinutes ?? 0);
-
-        return start < otherEnd && otherStart < end;
-      });
-
-      if (hasConflict) {
+      if (
+        hasAppointmentsConflict(
+          time ?? appointment.time,
+          haircut.durationInMinutes,
+          sameDayAppointments,
+        )
+      ) {
         throw new Error("Existing appointment in schedule.");
       }
     }
