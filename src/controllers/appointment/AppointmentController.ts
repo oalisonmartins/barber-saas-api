@@ -13,13 +13,13 @@ export class AppointmentController {
 
   create = async (req: Request, res: Response) => {
     const userId = req.userId;
-    const { haircutId, customerName, datetime } = req.body;
+    const { haircutId, customerName, appointmentDate } = req.body;
 
     const appointment = await this.createAppointmentService.execute({
       userId,
       haircutId,
       customerName,
-      datetime,
+      appointmentDate,
     });
 
     return res.status(201).json({ appointment });
@@ -28,12 +28,12 @@ export class AppointmentController {
   update = async (req: Request, res: Response) => {
     const userId = req.userId;
     const appointmentId = req.params.appointmentId as string;
-    const { status, customerName, haircutId, datetime } = req.body;
+    const { status, customerName, haircutId, appointmentDate } = req.body;
 
     const updatedAppointment = await this.updateAppointmentService.execute({
       userId,
       appointmentId,
-      datetime,
+      appointmentDate,
       status,
       customerName,
       haircutId,
