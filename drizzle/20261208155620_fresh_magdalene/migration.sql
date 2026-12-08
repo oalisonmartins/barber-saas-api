@@ -1,0 +1,1 @@
+ALTER TABLE "haircuts" ADD COLUMN "estimated_duration" time NOT NULL;
