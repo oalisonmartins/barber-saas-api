@@ -3,6 +3,7 @@ import { AuthUserController } from "@/controllers/user/AuthUserController";
 import { GetUserDetailsController } from "@/controllers/user/GetUserDetailsController";
 import { isAuthenticated } from "@/middlewares/is-authenticated";
 import { CreateAppointmentController } from "./controllers/appointment/CreateAppointmentController";
+import { GetAppointmentsListController } from "./controllers/appointment/GetAppointmentsListController";
 import { CreateHaircutController } from "./controllers/haircut/CreateHaircutController";
 import { GetHaircutDetailsController } from "./controllers/haircut/GetHaircutDetailsController";
 import { GetHaircutsCountController } from "./controllers/haircut/GetHaircutsCountController";
@@ -51,4 +52,9 @@ router.post(
   "/appointments",
   isAuthenticated,
   new CreateAppointmentController().handle,
+);
+router.get(
+  "/appointments",
+  isAuthenticated,
+  new GetAppointmentsListController().handle,
 );
