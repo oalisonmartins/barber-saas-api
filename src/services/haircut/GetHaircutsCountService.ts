@@ -2,12 +2,12 @@ import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { haircuts } from "@/db/schema";
 
-interface CountHaircutsRequest {
+interface GetHaircutsCountRequest {
   userId: string;
 }
 
-export class CountHaircutsService {
-  async execute({ userId }: CountHaircutsRequest) {
+export class GetHaircutsCountService {
+  async execute({ userId }: GetHaircutsCountRequest) {
     const haircutsCount = await db.$count(
       haircuts,
       eq(haircuts.userId, userId),

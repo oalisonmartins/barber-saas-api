@@ -11,22 +11,17 @@ interface AuthUserRequest {
 }
 
 export class AuthUserService {
-  async execute(input: AuthUserRequest) {
-    const email = input.email.trim().toLowerCase();
-
+  async execute({ email, password }: AuthUserRequest) {
     const user = await db.query.users.findFirst({
-      where: { email },
-      with: { subscription: true },
+      where: { email: email.trim().toLowerCase() },
+      with: { subscription: { columns: { userId: false } } },
     });
 
     if (!user) {
       throw new Error("Invalid e-mail or password.");
     }
 
-    const isPasswordMatch = await bcrypt.compare(
-      input.password,
-      user.passwordHash,
-    );
+    const isPasswordMatch = await bcrypt.compare(password, user.passwordHash);
 
     if (!isPasswordMatch) {
       throw new Error("Invalid e-mail or password.");
@@ -39,13 +34,8 @@ export class AuthUserService {
         id: user.id,
         name: user.name,
         email: user.email,
+        subscription: user.subscription ?? null,
         accessToken,
-        subscription: user.subscription
-          ? {
-              id: user.subscription.id,
-              status: user.subscription.status,
-            }
-          : null,
       },
     };
   }

@@ -9,17 +9,11 @@ interface CreateUserRequest {
 }
 
 export class CreateUserService {
-  async execute(input: CreateUserRequest) {
-    const name = input.name?.trim();
-    const email = input.email?.trim().toLowerCase();
-    const password = input.password;
-
-    if (!name || !email || !password) {
-      throw new Error("Some fields is missing to create user.");
-    }
+  async execute({ name, email, password }: CreateUserRequest) {
+    const normalizedEmail = email.trim().toLowerCase();
 
     const existentUser = await db.query.users.findFirst({
-      where: { email },
+      where: { email: normalizedEmail },
     });
 
     if (existentUser) {
@@ -29,9 +23,15 @@ export class CreateUserService {
     const hashSalt = await bcrypt.genSalt();
     const passwordHash = await bcrypt.hash(password, hashSalt);
 
+    const nameWithoutWhitespaces = name.trim();
+
     const [user] = await db
       .insert(users)
-      .values({ name, email, passwordHash })
+      .values({
+        name: nameWithoutWhitespaces,
+        email: normalizedEmail,
+        passwordHash,
+      })
       .returning();
 
     if (!user) {

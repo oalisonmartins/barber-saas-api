@@ -18,9 +18,15 @@ export class UpdateUserService {
       throw new Error("Authenticated user not found.");
     }
 
+    const nameWithoutWhitespaces = name?.trim();
+    const addressWithoutWhitespaces = address?.trim();
+
     const [updatedUser] = await db
       .update(users)
-      .set({ name, address })
+      .set({
+        name: nameWithoutWhitespaces,
+        address: addressWithoutWhitespaces,
+      })
       .where(eq(users.id, userId))
       .returning();
 

@@ -1,12 +1,12 @@
 import { db } from "@/db";
 
-interface ListHaircutRequest {
+interface GetHaircutsListRequest {
   userId: string;
   isActive: string | boolean;
 }
 
-export class ListHaircutsService {
-  async execute({ userId, isActive }: ListHaircutRequest) {
+export class GetHaircutsListService {
+  async execute({ userId, isActive }: GetHaircutsListRequest) {
     const haircuts = await db.query.haircuts.findMany({
       where: {
         userId,

@@ -1,10 +1,11 @@
 import { Router } from "express";
 import { AuthUserController } from "@/controllers/user/AuthUserController";
-import { UserDetailController } from "@/controllers/user/UserDetailController";
+import { GetUserDetailsController } from "@/controllers/user/GetUserDetailsController";
 import { isAuthenticated } from "@/middlewares/is-authenticated";
-import { CountHaircutsController } from "./controllers/haircut/CountHaircutsController";
 import { CreateHaircutController } from "./controllers/haircut/CreateHaircutController";
-import { ListHaircutsController } from "./controllers/haircut/ListHaircutsController";
+import { GetHaircutDetailsController } from "./controllers/haircut/GetHaircutDetailsController";
+import { GetHaircutsCountController } from "./controllers/haircut/GetHaircutsCountController";
+import { GetHaircutsListController } from "./controllers/haircut/GetHaircutsListController";
 import { UpdateHaircutController } from "./controllers/haircut/UpdateHaircutController";
 import { GetSubscriptionController } from "./controllers/subscription/GetSubscriptionController";
 import { CreateUserController } from "./controllers/user/CreateUserController";
@@ -14,11 +15,15 @@ export const router = Router();
 
 router.post("/users", new CreateUserController().handle);
 router.post("/session", new AuthUserController().handle);
-router.get("/me", isAuthenticated, new UserDetailController().handle);
+router.get("/users/me", isAuthenticated, new GetUserDetailsController().handle);
 router.patch("/users", isAuthenticated, new UpdateUserController().handle);
 
 router.post("/haircuts", isAuthenticated, new CreateHaircutController().handle);
-router.get("/haircuts", isAuthenticated, new ListHaircutsController().handle);
+router.get(
+  "/haircuts",
+  isAuthenticated,
+  new GetHaircutsListController().handle,
+);
 router.patch(
   "/haircuts/:haircutId",
   isAuthenticated,
@@ -27,7 +32,12 @@ router.patch(
 router.get(
   "/haircuts/count",
   isAuthenticated,
-  new CountHaircutsController().handle,
+  new GetHaircutsCountController().handle,
+);
+router.get(
+  "/haircuts/:haircutId",
+  isAuthenticated,
+  new GetHaircutDetailsController().handle,
 );
 
 router.get(
