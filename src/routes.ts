@@ -7,19 +7,11 @@ import { UserController } from "./controllers/user/UserController";
 import { AppointmentService } from "./services/appointment/AppointmentService";
 import { HaircutService } from "./services/haircut/HaircutService";
 import { SubscriptionService } from "./services/subscription/SubscriptionService";
-import { AuthUserService } from "./services/user/AuthUserService";
-import { CreateUserService } from "./services/user/CreateUserService";
-import { GetUserDetailsService } from "./services/user/GetUserDetailsService";
-import { UpdateUserService } from "./services/user/UpdateUserService";
+import { UserService } from "./services/user/UserService";
 
 export const router = Router();
 
-const userController = new UserController(
-  new CreateUserService(),
-  new AuthUserService(),
-  new GetUserDetailsService(),
-  new UpdateUserService(),
-);
+const userController = new UserController(new UserService());
 router.post("/users", userController.create);
 router.post("/session", userController.auth);
 router.get("/users/me", isAuthenticated, userController.getDetails);
