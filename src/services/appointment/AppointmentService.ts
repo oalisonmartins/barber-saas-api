@@ -1,27 +1,99 @@
 import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { appointments } from "@/db/schema";
-import type { AppointmentStatus } from "@/enums/appointment";
 import { toMinutes } from "@/helpers/to-minutes";
+import type {
+  CreateAppointmentInput,
+  GetAppointmentsListInput,
+  UpdateAppointmentInput,
+} from "@/types/appointment";
 
-interface UpdateAppointmentRequest {
-  userId: string;
-  appointmentId: string;
-  appointmentDate?: string;
-  status?: AppointmentStatus;
-  customerName?: string;
-  haircutId?: string;
-}
+export class AppointmentService {
+  async create({ userId, haircutId, customerName, appointmentDate }: CreateAppointmentInput) {
+    const [haircutToSchedule, user] = await Promise.all([
+      db.query.haircuts.findFirst({
+        where: { id: haircutId },
+      }),
+      db.query.users.findFirst({
+        where: { id: userId },
+      }),
+    ]);
 
-export class UpdateAppointmentService {
-  async execute({
+    if (!user) {
+      throw new Error("Authenticated user not found.");
+    }
+
+    if (!haircutToSchedule) {
+      throw new Error("Haircut not found.");
+    }
+
+    const isHaircutBelongsToUser = haircutToSchedule.userId === user.id;
+    if (!isHaircutBelongsToUser) {
+      throw new Error("Selected haircut do not belongs to user.");
+    }
+
+    const isHaircutActive = haircutToSchedule.isActive;
+    if (!isHaircutActive) {
+      throw new Error("Selected haircut is not active.");
+    }
+
+    const datetime = new Date(appointmentDate);
+    const timeZone = "America/Sao_Paulo";
+
+    const date = datetime.toLocaleDateString("sv-SE", { timeZone });
+    const time = datetime.toLocaleTimeString("pt-BR", { timeZone });
+
+    const sameDayAppointments = await db.query.appointments.findMany({
+      where: {
+        userId,
+        date: date,
+      },
+      with: { haircut: { columns: { durationInMinutes: true } } },
+    });
+
+    const start = toMinutes(time);
+    const end = start + haircutToSchedule.durationInMinutes;
+
+    const hasConflict = sameDayAppointments.some((other) => {
+      const otherStart = toMinutes(other.time);
+      const otherEnd = otherStart + (other.haircut?.durationInMinutes ?? 0);
+
+      return start <= otherEnd && otherStart <= end;
+    });
+
+    if (hasConflict) {
+      throw new Error("Existing appointment in schedule.");
+    }
+
+    const [appointment] = await db
+      .insert(appointments)
+      .values({ userId, haircutId, customerName, date, time })
+      .returning();
+
+    if (!appointment) {
+      throw new Error("Appointment creation failed.");
+    }
+
+    return {
+      id: appointment.id,
+      haircutId: appointment.haircutId,
+      customerName: appointment.customerName,
+      status: appointment.status,
+      date: appointment.date,
+      time: appointment.time,
+      createdAt: appointment.createdAt,
+      updatedAt: appointment.updatedAt,
+    };
+  }
+
+  async update({
     userId,
+    haircutId,
     appointmentId,
     appointmentDate,
-    status,
     customerName,
-    haircutId,
-  }: UpdateAppointmentRequest) {
+    status,
+  }: UpdateAppointmentInput) {
     const [user, appointment] = await Promise.all([
       db.query.users.findFirst({
         where: { id: userId },
@@ -106,5 +178,22 @@ export class UpdateAppointmentService {
       createdAt: completedAppointment.createdAt,
       updatedAt: completedAppointment.updatedAt,
     };
+  }
+
+  async getList({ userId, status }: GetAppointmentsListInput) {
+    const appointments = await db.query.appointments.findMany({
+      where: {
+        userId,
+        ...(status === undefined ? {} : { status }),
+      },
+      with: {
+        haircut: {
+          columns: { userId: false },
+        },
+      },
+      orderBy: { createdAt: "desc" },
+    });
+
+    return appointments;
   }
 }

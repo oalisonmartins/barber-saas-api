@@ -1,11 +1,8 @@
 import { db } from "@/db";
+import type { GetSubscriptionInput } from "@/types/subscription";
 
-interface GetSubscriptionRequest {
-  userId: string;
-}
-
-export class GetSubscriptionService {
-  async execute({ userId }: GetSubscriptionRequest) {
+export class SubscriptionService {
+  async get({ userId }: GetSubscriptionInput) {
     const subscription = await db.query.subscriptions.findFirst({
       where: { userId },
       columns: { userId: false },

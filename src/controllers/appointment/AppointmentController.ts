@@ -1,21 +1,15 @@
 import type { Request, Response } from "express";
 import type { AppointmentStatus } from "@/enums/appointment";
-import type { CreateAppointmentService } from "@/services/appointment/CreateAppointmentService";
-import type { GetAppointmentsListService } from "@/services/appointment/GetAppointmentsListService";
-import type { UpdateAppointmentService } from "@/services/appointment/UpdateAppointmentService";
+import type { AppointmentService } from "@/services/appointment/AppointmentService";
 
 export class AppointmentController {
-  constructor(
-    private readonly createAppointmentService: CreateAppointmentService,
-    private readonly getAppointmentsListService: GetAppointmentsListService,
-    private readonly updateAppointmentService: UpdateAppointmentService,
-  ) {}
+  constructor(private readonly appointmentService: AppointmentService) {}
 
   create = async (req: Request, res: Response) => {
     const userId = req.userId;
     const { haircutId, customerName, appointmentDate } = req.body;
 
-    const appointment = await this.createAppointmentService.execute({
+    const appointment = await this.appointmentService.create({
       userId,
       haircutId,
       customerName,
@@ -30,7 +24,7 @@ export class AppointmentController {
     const appointmentId = req.params.appointmentId as string;
     const { status, customerName, haircutId, appointmentDate } = req.body;
 
-    const updatedAppointment = await this.updateAppointmentService.execute({
+    const updatedAppointment = await this.appointmentService.update({
       userId,
       appointmentId,
       appointmentDate,
@@ -46,7 +40,7 @@ export class AppointmentController {
     const userId = req.userId;
     const status = req.query.status as AppointmentStatus;
 
-    const appointments = await this.getAppointmentsListService.execute({
+    const appointments = await this.appointmentService.getList({
       userId,
       status,
     });
