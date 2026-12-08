@@ -6,12 +6,13 @@ interface CreateHaircutRequest {
   userId: string;
   name: string;
   priceInCents: number;
+  durationInMinutes?: number;
 }
 
 export class CreateHaircutService {
-  async execute({ userId, name, priceInCents }: CreateHaircutRequest) {
-    if (!name || !priceInCents) {
-      throw new Error("Haircut name and/or price is not received.");
+  async execute({ userId, name, priceInCents, durationInMinutes = 30 }: CreateHaircutRequest) {
+    if (durationInMinutes <= 0) {
+      throw new Error("Invalid duration value received.");
     }
 
     const [userHaircutsCount, user] = await Promise.all([
@@ -25,12 +26,14 @@ export class CreateHaircutService {
     if (!user) {
       throw new Error("Authenticated user not found.");
     }
-
     if (userHaircutsCount >= 4 && !user.subscription) {
       throw new Error("Free users cannot create more than 4 haircuts.");
     }
 
-    const [haircut] = await db.insert(haircuts).values({ userId, name, priceInCents }).returning();
+    const [haircut] = await db
+      .insert(haircuts)
+      .values({ userId, name, priceInCents, durationInMinutes })
+      .returning();
 
     if (!haircut) {
       throw new Error("Haircut creation failed.");

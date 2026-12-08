@@ -8,6 +8,7 @@ interface UpdateHaircutRequest {
   name?: string;
   priceInCents?: number;
   isActive?: boolean;
+  durationInMinutes?: number;
 }
 
 export class UpdateHaircutService {
@@ -17,7 +18,12 @@ export class UpdateHaircutService {
     name,
     priceInCents,
     isActive,
+    durationInMinutes,
   }: UpdateHaircutRequest) {
+    if (durationInMinutes && durationInMinutes <= 0) {
+      throw new Error("Invalid duration value received.");
+    }
+
     const [user, haircut] = await Promise.all([
       db.query.users.findFirst({
         where: { id: userId },
@@ -31,24 +37,21 @@ export class UpdateHaircutService {
     if (!user) {
       throw new Error("Authenticated user not found.");
     }
-
-    if (!haircut) {
-      throw new Error("Haircut not found.");
-    }
-
     if (user.subscription?.status !== "active") {
       throw new Error("Free users cannot update haircuts.");
     }
+    if (!haircut) {
+      throw new Error("Selected haircut not found.");
+    }
 
     const isHaircutBelongsToUser = haircut.userId === userId;
-
     if (!isHaircutBelongsToUser) {
       throw new Error("Haircut do not belongs to user.");
     }
 
     const [updatedHaircut] = await db
       .update(haircuts)
-      .set({ name, priceInCents, isActive })
+      .set({ name, priceInCents, isActive, durationInMinutes })
       .where(and(eq(haircuts.id, haircutId), eq(haircuts.userId, userId)))
       .returning();
 

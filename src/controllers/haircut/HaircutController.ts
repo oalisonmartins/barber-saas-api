@@ -16,12 +16,13 @@ export class HaircutController {
 
   create = async (req: Request, res: Response) => {
     const userId = req.userId;
-    const { name, priceInCents } = req.body;
+    const { name, priceInCents, durationInMinutes } = req.body;
 
     const createdHaircut = await this.createHaircutService.execute({
-      userId,
       name,
+      userId,
       priceInCents,
+      durationInMinutes,
     });
 
     return res.status(201).json({ createdHaircut });
@@ -30,14 +31,15 @@ export class HaircutController {
   update = async (req: Request, res: Response) => {
     const userId = req.userId;
     const haircutId = req.params.haircutId as string;
-    const { name, priceInCents, isActive } = req.body;
+    const { name, priceInCents, isActive, durationInMinutes } = req.body;
 
     const updatedHaircut = await this.updateHaircutService.execute({
-      userId,
-      haircutId,
       name,
-      priceInCents,
+      userId,
       isActive,
+      haircutId,
+      priceInCents,
+      durationInMinutes,
     });
 
     return res.status(200).send({ updatedHaircut });
