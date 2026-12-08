@@ -1,0 +1,81 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "b39d86af-f951-462f-b295-ecab841bb8a0",
+  "prevIds": [
+    "670f9381-597b-47f5-983a-5da692a04c3e"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "appointments",
+        "date"
+      ],
+      "writes": [
+        "s|col|public.appointments.date",
+        "n|col|public.appointments.date",
+        "e|col|public.appointments.date"
+      ],
+      "reads": [
+        "n|tbl|public.appointments",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "appointments",
+        "time"
+      ],
+      "writes": [
+        "s|col|public.appointments.time",
+        "n|col|public.appointments.time",
+        "e|col|public.appointments.time"
+      ],
+      "reads": [
+        "n|tbl|public.appointments",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "appointments",
+        "name": "date",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "appointments",
+        "name": "time",
+        "type": "time",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

@@ -1,10 +1,12 @@
 import { sql } from "drizzle-orm";
 import {
   boolean,
+  date,
   integer,
   pgEnum,
   pgTable,
   text,
+  time,
   timestamp,
   unique,
   uuid,
@@ -30,9 +32,11 @@ export const haircuts = pgTable("haircuts", {
 export const appointments = pgTable("appointments", {
   id: uuid().defaultRandom().primaryKey(),
   customerName: text("customer_name").notNull(),
+  status: appointmentStatus().default("pending"),
+  date: date({ mode: "string" }).notNull(),
+  time: time().notNull(),
   createdAt: timestamp("created_at").default(sql`now()`).notNull(),
   updatedAt: timestamp("updated_at").default(sql`now()`).notNull(),
-  status: appointmentStatus().default("pending"),
   haircutId: uuid("haircut_id")
     .notNull()
     .references(() => haircuts.id),
