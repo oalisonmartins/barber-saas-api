@@ -1,12 +1,9 @@
 import { Router } from "express";
-import { AuthUserController } from "@/controllers/user/AuthUserController";
-import { GetUserDetailsController } from "@/controllers/user/GetUserDetailsController";
 import { isAuthenticated } from "@/middlewares/is-authenticated";
 import { AppointmentController } from "./controllers/appointment/AppointmentController";
 import { HaircutController } from "./controllers/haircut/HaircutController";
 import { SubscriptionController } from "./controllers/subscription/SubscriptionController";
-import { CreateUserController } from "./controllers/user/CreateUserController";
-import { UpdateUserController } from "./controllers/user/UpdateUserController";
+import { UserController } from "./controllers/user/UserController";
 import { CreateAppointmentService } from "./services/appointment/CreateAppointmentService";
 import { GetAppointmentsListService } from "./services/appointment/GetAppointmentsListService";
 import { UpdateAppointmentService } from "./services/appointment/UpdateAppointmentService";
@@ -16,13 +13,24 @@ import { GetHaircutsCountService } from "./services/haircut/GetHaircutsCountServ
 import { GetHaircutsListService } from "./services/haircut/GetHaircutsListService";
 import { UpdateHaircutService } from "./services/haircut/UpdateHaircutService";
 import { GetSubscriptionService } from "./services/subscription/GetSubscriptionService";
+import { AuthUserService } from "./services/user/AuthUserService";
+import { CreateUserService } from "./services/user/CreateUserService";
+import { GetUserDetailsService } from "./services/user/GetUserDetailsService";
+import { UpdateUserService } from "./services/user/UpdateUserService";
 
 export const router = Router();
 
-router.post("/users", new CreateUserController().handle);
-router.post("/session", new AuthUserController().handle);
-router.get("/users/me", isAuthenticated, new GetUserDetailsController().handle);
-router.patch("/users", isAuthenticated, new UpdateUserController().handle);
+const userController = new UserController(
+  new CreateUserService(),
+  new AuthUserService(),
+  new GetUserDetailsService(),
+  new UpdateUserService(),
+);
+
+router.post("/users", userController.create);
+router.post("/session", userController.auth);
+router.get("/users/me", isAuthenticated, userController.getDetails);
+router.patch("/users", isAuthenticated, userController.update);
 
 const haircutController = new HaircutController(
   new CreateHaircutService(),
