@@ -6,7 +6,7 @@ import { SubscriptionController } from "./controllers/subscription/SubscriptionC
 import { UserController } from "./controllers/user/UserController";
 import { AppointmentService } from "./services/appointment/AppointmentService";
 import { HaircutService } from "./services/haircut/HaircutService";
-import { GetSubscriptionService } from "./services/subscription/GetSubscriptionService";
+import { SubscriptionService } from "./services/subscription/SubscriptionService";
 import { AuthUserService } from "./services/user/AuthUserService";
 import { CreateUserService } from "./services/user/CreateUserService";
 import { GetUserDetailsService } from "./services/user/GetUserDetailsService";
@@ -32,7 +32,7 @@ router.get("/haircuts/:haircutId", isAuthenticated, haircutController.getDetails
 router.get("/haircuts/count", isAuthenticated, haircutController.getCount);
 router.get("/haircuts", isAuthenticated, haircutController.getList);
 
-const subscriptionController = new SubscriptionController(new GetSubscriptionService());
+const subscriptionController = new SubscriptionController(new SubscriptionService());
 router.get("/subscription", isAuthenticated, subscriptionController.get);
 
 const appointmentController = new AppointmentController(new AppointmentService());
