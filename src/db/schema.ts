@@ -2,12 +2,18 @@ import { sql } from "drizzle-orm";
 import {
   boolean,
   integer,
+  pgEnum,
   pgTable,
   text,
   timestamp,
   unique,
   uuid,
 } from "drizzle-orm/pg-core";
+
+export const appointmentStatus = pgEnum("appointment_status", [
+  "pending",
+  "completed",
+]);
 
 export const haircuts = pgTable("haircuts", {
   id: uuid().defaultRandom().primaryKey(),
@@ -21,11 +27,12 @@ export const haircuts = pgTable("haircuts", {
   updatedAt: timestamp("updated_at").default(sql`now()`).notNull(),
 });
 
-export const services = pgTable("services", {
+export const appointments = pgTable("appointments", {
   id: uuid().defaultRandom().primaryKey(),
   customerName: text("customer_name").notNull(),
   createdAt: timestamp("created_at").default(sql`now()`).notNull(),
   updatedAt: timestamp("updated_at").default(sql`now()`).notNull(),
+  status: appointmentStatus().default("pending"),
   haircutId: uuid("haircut_id")
     .notNull()
     .references(() => haircuts.id),

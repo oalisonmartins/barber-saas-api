@@ -1,5 +1,5 @@
 import { db } from "@/db";
-import { services } from "@/db/schema";
+import { appointments } from "@/db/schema";
 
 interface CreateAppointmentRequest {
   userId: string;
@@ -37,7 +37,7 @@ export class CreateAppointmentService {
     }
 
     const [appointment] = await db
-      .insert(services)
+      .insert(appointments)
       .values({ userId, haircutId, customerName })
       .returning();
 

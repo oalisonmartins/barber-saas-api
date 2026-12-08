@@ -7,20 +7,20 @@ export const relations = defineRelations(schema, (r) => ({
       from: r.haircuts.userId,
       to: r.users.id,
     }),
-    services: r.many.services(),
+    appointments: r.many.appointments(),
   },
   users: {
     haircuts: r.many.haircuts(),
-    services: r.many.services(),
+    appointments: r.many.appointments(),
     subscription: r.one.subscriptions(),
   },
-  services: {
+  appointments: {
     haircut: r.one.haircuts({
-      from: r.services.haircutId,
+      from: r.appointments.haircutId,
       to: r.haircuts.id,
     }),
     user: r.one.users({
-      from: r.services.userId,
+      from: r.appointments.userId,
       to: r.users.id,
     }),
   },
