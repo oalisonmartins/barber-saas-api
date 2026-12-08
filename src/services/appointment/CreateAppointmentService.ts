@@ -1,5 +1,6 @@
 import { db } from "@/db";
 import { appointments } from "@/db/schema";
+import { toMinutes } from "@/helpers/to-minutes";
 
 interface CreateAppointmentRequest {
   userId: string;
@@ -43,11 +44,25 @@ export class CreateAppointmentService {
     const date = datetime.toLocaleDateString("sv-SE", { timeZone });
     const time = datetime.toLocaleTimeString("pt-BR", { timeZone });
 
-    const existingAppointment = await db.query.appointments.findFirst({
-      where: { userId, date, time },
+    const sameDayAppointments = await db.query.appointments.findMany({
+      where: {
+        userId,
+        date: date,
+      },
+      with: { haircut: { columns: { durationInMinutes: true } } },
     });
 
-    if (existingAppointment) {
+    const start = toMinutes(time);
+    const end = start + haircutToSchedule.durationInMinutes;
+
+    const hasConflict = sameDayAppointments.some((other) => {
+      const otherStart = toMinutes(other.time);
+      const otherEnd = otherStart + (other.haircut?.durationInMinutes ?? 0);
+
+      return start < otherEnd && otherStart < end;
+    });
+
+    if (hasConflict) {
       throw new Error("Existing appointment in schedule.");
     }
 

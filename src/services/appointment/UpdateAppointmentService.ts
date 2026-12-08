@@ -2,6 +2,7 @@ import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { appointments } from "@/db/schema";
 import type { AppointmentStatus } from "@/enums/appointment";
+import { toMinutes } from "@/helpers/to-minutes";
 
 interface UpdateAppointmentRequest {
   userId: string;
@@ -47,6 +48,43 @@ export class UpdateAppointmentService {
 
     const date = datetime?.toLocaleDateString("sv-SE", { timeZone });
     const time = datetime?.toLocaleTimeString("pt-BR", { timeZone });
+
+    if (appointmentDate || haircutId) {
+      const haircut = await db.query.haircuts.findFirst({
+        where: { id: haircutId ?? appointment.haircutId, userId },
+      });
+
+      if (!haircut) {
+        throw new Error("Haircut not found.");
+      }
+
+      if (haircutId && !haircut.isActive) {
+        throw new Error("Selected haircut is not active.");
+      }
+
+      const sameDayAppointments = await db.query.appointments.findMany({
+        where: {
+          userId,
+          date: date ?? appointment.date,
+          id: { ne: appointment.id },
+        },
+        with: { haircut: { columns: { durationInMinutes: true } } },
+      });
+
+      const start = toMinutes(time ?? appointment.time);
+      const end = start + haircut.durationInMinutes;
+
+      const hasConflict = sameDayAppointments.some((other) => {
+        const otherStart = toMinutes(other.time);
+        const otherEnd = otherStart + (other.haircut?.durationInMinutes ?? 0);
+
+        return start < otherEnd && otherStart < end;
+      });
+
+      if (hasConflict) {
+        throw new Error("Existing appointment in schedule.");
+      }
+    }
 
     const [completedAppointment] = await db
       .update(appointments)
