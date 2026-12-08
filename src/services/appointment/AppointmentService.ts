@@ -2,6 +2,15 @@ import { and, eq } from "drizzle-orm";
 import { DEFAULT_TIMEZONE } from "@/constants/appointment";
 import { db } from "@/db";
 import { appointments } from "@/db/schema";
+import { AppointmentCreationFailedError } from "@/errors/application/appointment/appointment-creation-failed-error";
+import { AppointmentDoesNotBelongToBarbershopError } from "@/errors/application/appointment/appointment-does-not-belong-to-barbershop-error";
+import { AppointmentNotFoundError } from "@/errors/application/appointment/appointment-not-found-error";
+import { AppointmentUpdateFailedError } from "@/errors/application/appointment/appointment-update-failed-error";
+import { ExistingAppointmentInScheduleError } from "@/errors/application/appointment/existing-appointment-in-schedule-error";
+import { AuthenticatedBarbershopNotFoundError } from "@/errors/application/barbershop/authenticated-barbershop-not-found-error";
+import { HaircutDoesNotBelongToBarbershopError } from "@/errors/application/haircut/haircut-does-not-belong-to-barbershop-error";
+import { HaircutNotFoundError } from "@/errors/application/haircut/haircut-not-found-error";
+import { InactiveHaircutSelectedError } from "@/errors/application/haircut/inactive-haircut-selected-error";
 import { hasAppointmentsConflict } from "@/helpers/has-appointments-conflict";
 import type {
   CreateAppointmentInput,
@@ -20,23 +29,14 @@ export class AppointmentService {
       }),
     ]);
 
-    if (!user) {
-      throw new Error("Authenticated user not found.");
-    }
+    if (!user) throw new AuthenticatedBarbershopNotFoundError();
+    if (!haircutToSchedule) throw new HaircutNotFoundError();
 
-    if (!haircutToSchedule) {
-      throw new Error("Haircut not found.");
-    }
-
-    const isHaircutBelongsToUser = haircutToSchedule.userId === user.id;
-    if (!isHaircutBelongsToUser) {
-      throw new Error("Selected haircut do not belongs to user.");
-    }
+    const doesHaircutBelongToBarbershop = haircutToSchedule.userId === user.id;
+    if (!doesHaircutBelongToBarbershop) throw new HaircutDoesNotBelongToBarbershopError();
 
     const isHaircutActive = haircutToSchedule.isActive;
-    if (!isHaircutActive) {
-      throw new Error("Selected haircut is not active.");
-    }
+    if (!isHaircutActive) throw new InactiveHaircutSelectedError();
 
     const datetime = new Date(appointmentDate);
 
@@ -56,7 +56,7 @@ export class AppointmentService {
     });
 
     if (hasAppointmentsConflict(time, haircutToSchedule.durationInMinutes, sameDayAppointments)) {
-      throw new Error("Existing appointment in schedule.");
+      throw new ExistingAppointmentInScheduleError();
     }
 
     const [appointment] = await db
@@ -64,9 +64,7 @@ export class AppointmentService {
       .values({ userId, haircutId, customerName, date, time })
       .returning();
 
-    if (!appointment) {
-      throw new Error("Appointment creation failed.");
-    }
+    if (!appointment) throw new AppointmentCreationFailedError();
 
     return {
       id: appointment.id,
@@ -97,17 +95,11 @@ export class AppointmentService {
       }),
     ]);
 
-    if (!user) {
-      throw new Error("Authenticated user not found.");
-    }
-    if (!appointment) {
-      throw new Error("Selected appointment not found.");
-    }
+    if (!user) throw new AuthenticatedBarbershopNotFoundError();
+    if (!appointment) throw new AppointmentNotFoundError();
 
-    const isAppointmentBelongsToUser = appointment.userId === user.id;
-    if (!isAppointmentBelongsToUser) {
-      throw new Error("Selected appointment do not belongs to user.");
-    }
+    const doesAppointmentBelongToBarbershop = appointment.userId === user.id;
+    if (!doesAppointmentBelongToBarbershop) throw new AppointmentDoesNotBelongToBarbershopError();
 
     const datetime = appointmentDate ? new Date(appointmentDate) : undefined;
 
@@ -123,13 +115,8 @@ export class AppointmentService {
         where: { id: haircutId ?? appointment.haircutId, userId },
       });
 
-      if (!haircut) {
-        throw new Error("Haircut not found.");
-      }
-
-      if (haircutId && !haircut.isActive) {
-        throw new Error("Selected haircut is not active.");
-      }
+      if (!haircut) throw new HaircutNotFoundError();
+      if (haircutId && !haircut.isActive) throw new InactiveHaircutSelectedError();
 
       const sameDayAppointments = await db.query.appointments.findMany({
         where: {
@@ -147,29 +134,27 @@ export class AppointmentService {
           sameDayAppointments,
         )
       ) {
-        throw new Error("Existing appointment in schedule.");
+        throw new ExistingAppointmentInScheduleError();
       }
     }
 
-    const [completedAppointment] = await db
+    const [updatedAppointment] = await db
       .update(appointments)
       .set({ status, customerName, date, time, haircutId })
       .where(and(eq(appointments.id, appointment.id), eq(appointments.userId, user.id)))
       .returning();
 
-    if (!completedAppointment) {
-      throw new Error("Appointment completion failed.");
-    }
+    if (!updatedAppointment) throw new AppointmentUpdateFailedError();
 
     return {
-      id: completedAppointment.id,
-      haircutId: completedAppointment.haircutId,
-      customerName: completedAppointment.customerName,
-      status: completedAppointment.status,
-      date: completedAppointment.date,
-      time: completedAppointment.time,
-      createdAt: completedAppointment.createdAt,
-      updatedAt: completedAppointment.updatedAt,
+      id: updatedAppointment.id,
+      haircutId: updatedAppointment.haircutId,
+      customerName: updatedAppointment.customerName,
+      status: updatedAppointment.status,
+      date: updatedAppointment.date,
+      time: updatedAppointment.time,
+      createdAt: updatedAppointment.createdAt,
+      updatedAt: updatedAppointment.updatedAt,
     };
   }
 
