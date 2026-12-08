@@ -4,9 +4,7 @@ import { AppointmentController } from "./controllers/appointment/AppointmentCont
 import { HaircutController } from "./controllers/haircut/HaircutController";
 import { SubscriptionController } from "./controllers/subscription/SubscriptionController";
 import { UserController } from "./controllers/user/UserController";
-import { CreateAppointmentService } from "./services/appointment/CreateAppointmentService";
-import { GetAppointmentsListService } from "./services/appointment/GetAppointmentsListService";
-import { UpdateAppointmentService } from "./services/appointment/UpdateAppointmentService";
+import { AppointmentService } from "./services/appointment/AppointmentService";
 import { CreateHaircutService } from "./services/haircut/CreateHaircutService";
 import { GetHaircutDetailsService } from "./services/haircut/GetHaircutDetailsService";
 import { GetHaircutsCountService } from "./services/haircut/GetHaircutsCountService";
@@ -50,11 +48,7 @@ const subscriptionController = new SubscriptionController(new GetSubscriptionSer
 
 router.get("/subscription", isAuthenticated, subscriptionController.get);
 
-const appointmentController = new AppointmentController(
-  new CreateAppointmentService(),
-  new GetAppointmentsListService(),
-  new UpdateAppointmentService(),
-);
+const appointmentController = new AppointmentController(new AppointmentService());
 
 router.post("/appointments", isAuthenticated, appointmentController.create);
 router.patch("/appointments/:appointmentId", isAuthenticated, appointmentController.update);
