@@ -2,9 +2,7 @@ import { Router } from "express";
 import { AuthUserController } from "@/controllers/user/AuthUserController";
 import { GetUserDetailsController } from "@/controllers/user/GetUserDetailsController";
 import { isAuthenticated } from "@/middlewares/is-authenticated";
-import { CreateAppointmentController } from "./controllers/appointment/CreateAppointmentController";
-import { GetAppointmentsListController } from "./controllers/appointment/GetAppointmentsListController";
-import { UpdateAppointmentController } from "./controllers/appointment/UpdateAppointmentController";
+import { AppointmentController } from "./controllers/appointment/AppointmentController";
 import { CreateHaircutController } from "./controllers/haircut/CreateHaircutController";
 import { GetHaircutDetailsController } from "./controllers/haircut/GetHaircutDetailsController";
 import { GetHaircutsCountController } from "./controllers/haircut/GetHaircutsCountController";
@@ -13,6 +11,9 @@ import { UpdateHaircutController } from "./controllers/haircut/UpdateHaircutCont
 import { GetSubscriptionController } from "./controllers/subscription/GetSubscriptionController";
 import { CreateUserController } from "./controllers/user/CreateUserController";
 import { UpdateUserController } from "./controllers/user/UpdateUserController";
+import { CreateAppointmentService } from "./services/appointment/CreateAppointmentService";
+import { GetAppointmentsListService } from "./services/appointment/GetAppointmentsListService";
+import { UpdateAppointmentService } from "./services/appointment/UpdateAppointmentService";
 
 export const router = Router();
 
@@ -49,18 +50,16 @@ router.get(
   new GetSubscriptionController().handle,
 );
 
-router.post(
-  "/appointments",
-  isAuthenticated,
-  new CreateAppointmentController().handle,
+const appointmentController = new AppointmentController(
+  new CreateAppointmentService(),
+  new GetAppointmentsListService(),
+  new UpdateAppointmentService(),
 );
-router.get(
-  "/appointments",
-  isAuthenticated,
-  new GetAppointmentsListController().handle,
-);
+
+router.post("/appointments", isAuthenticated, appointmentController.create);
 router.patch(
   "/appointments/:appointmentId",
   isAuthenticated,
-  new UpdateAppointmentController().handle,
+  appointmentController.update,
 );
+router.get("/appointments", isAuthenticated, appointmentController.getList);
