@@ -1,15 +1,8 @@
-import "dotenv/config";
-
 import jwt from "jsonwebtoken";
+import { getJwtSecret } from "./get-jwt-secret";
 
 export function issueAccessToken(userId: string): string {
-  const secret = process.env.JWT_SECRET;
-
-  if (!secret) {
-    throw new Error("JWT secret is not provided.");
-  }
-
-  return jwt.sign({ sub: userId }, secret, {
+  return jwt.sign({ sub: userId }, getJwtSecret(), {
     algorithm: "HS256",
     expiresIn: "30d",
   });
