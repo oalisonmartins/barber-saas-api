@@ -5,6 +5,7 @@ import { isAuthenticated } from "@/middlewares/is-authenticated";
 import { CreateHaircutController } from "./controllers/haircut/CreateHaircutController";
 import { ListHaircutsController } from "./controllers/haircut/ListHaircutsController";
 import { UpdateHaircutController } from "./controllers/haircut/UpdateHaircutController";
+import { GetSubscriptionController } from "./controllers/subscription/GetSubscriptionController";
 import { CreateUserController } from "./controllers/user/CreateUserController";
 import { UpdateUserController } from "./controllers/user/UpdateUserController";
 
@@ -21,4 +22,10 @@ router.patch(
   "/haircuts/:haircutId",
   isAuthenticated,
   new UpdateHaircutController().handle,
+);
+
+router.get(
+  "/subscription",
+  isAuthenticated,
+  new GetSubscriptionController().handle,
 );
