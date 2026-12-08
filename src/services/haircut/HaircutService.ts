@@ -1,6 +1,14 @@
 import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { haircuts } from "@/db/schema";
+import { AuthenticatedBarbershopNotFoundError } from "@/errors/application/barbershop/authenticated-barbershop-not-found-error";
+import { FreePlanHaircutLimitReachedError } from "@/errors/application/haircut/free-plan-haircut-limit-reached-error";
+import { FreePlanHaircutUpdateError } from "@/errors/application/haircut/free-plan-haircut-update-error";
+import { HaircutCreationFailedError } from "@/errors/application/haircut/haircut-creation-failed-error";
+import { HaircutDoesNotBelongToBarbershopError } from "@/errors/application/haircut/haircut-does-not-belong-to-barbershop-error";
+import { HaircutNotFoundError } from "@/errors/application/haircut/haircut-not-found-error";
+import { HaircutUpdateFailedError } from "@/errors/application/haircut/haircut-update-failed-error";
+import { InvalidHaircutDurationError } from "@/errors/application/haircut/invalid-haircut-duration-error";
 import type {
   CreateHaircutInput,
   GetHaircutDetailsInput,
@@ -11,9 +19,7 @@ import type {
 
 export class HaircutService {
   async create({ userId, name, priceInCents, durationInMinutes = 30 }: CreateHaircutInput) {
-    if (durationInMinutes <= 0) {
-      throw new Error("Invalid duration value received.");
-    }
+    if (durationInMinutes <= 0) throw new InvalidHaircutDurationError();
 
     const [userHaircutsCount, user] = await Promise.all([
       db.$count(haircuts, eq(haircuts.userId, userId)),
@@ -23,21 +29,15 @@ export class HaircutService {
       }),
     ]);
 
-    if (!user) {
-      throw new Error("Authenticated user not found.");
-    }
-    if (userHaircutsCount >= 4 && !user.subscription) {
-      throw new Error("Free users cannot create more than 4 haircuts.");
-    }
+    if (!user) throw new AuthenticatedBarbershopNotFoundError();
+    if (userHaircutsCount >= 4 && !user.subscription) throw new FreePlanHaircutLimitReachedError();
 
     const [haircut] = await db
       .insert(haircuts)
       .values({ userId, name, priceInCents, durationInMinutes })
       .returning();
 
-    if (!haircut) {
-      throw new Error("Haircut creation failed.");
-    }
+    if (!haircut) throw new HaircutCreationFailedError();
 
     return haircut;
   }
@@ -50,9 +50,7 @@ export class HaircutService {
     priceInCents,
     durationInMinutes,
   }: UpdateHaircutInput) {
-    if (durationInMinutes && durationInMinutes <= 0) {
-      throw new Error("Invalid duration value received.");
-    }
+    if (durationInMinutes && durationInMinutes <= 0) throw new InvalidHaircutDurationError();
 
     const [user, haircut] = await Promise.all([
       db.query.users.findFirst({
@@ -64,20 +62,12 @@ export class HaircutService {
       }),
     ]);
 
-    if (!user) {
-      throw new Error("Authenticated user not found.");
-    }
-    if (user.subscription?.status !== "active") {
-      throw new Error("Free users cannot update haircuts.");
-    }
-    if (!haircut) {
-      throw new Error("Selected haircut not found.");
-    }
+    if (!user) throw new AuthenticatedBarbershopNotFoundError();
+    if (user.subscription?.status !== "active") throw new FreePlanHaircutUpdateError();
+    if (!haircut) throw new HaircutNotFoundError();
 
-    const isHaircutBelongsToUser = haircut.userId === userId;
-    if (!isHaircutBelongsToUser) {
-      throw new Error("Haircut do not belongs to user.");
-    }
+    const doesHaircutBelongToBarbershop = haircut.userId === userId;
+    if (!doesHaircutBelongToBarbershop) throw new HaircutDoesNotBelongToBarbershopError();
 
     const [updatedHaircut] = await db
       .update(haircuts)
@@ -85,9 +75,7 @@ export class HaircutService {
       .where(and(eq(haircuts.id, haircutId), eq(haircuts.userId, userId)))
       .returning();
 
-    if (!updatedHaircut) {
-      throw new Error("Haircut updation failed.");
-    }
+    if (!updatedHaircut) throw new HaircutUpdateFailedError();
 
     return updatedHaircut;
   }
@@ -102,19 +90,11 @@ export class HaircutService {
       }),
     ]);
 
-    if (!user) {
-      throw new Error("Authenticated user not found.");
-    }
+    if (!user) throw new AuthenticatedBarbershopNotFoundError();
+    if (!haircut) throw new HaircutNotFoundError();
 
-    if (!haircut) {
-      throw new Error("Haircut not found.");
-    }
-
-    const isHaircutBelongsToUser = haircut.userId === user.id;
-
-    if (!isHaircutBelongsToUser) {
-      throw new Error("Haircut do not belongs to authenticated user.");
-    }
+    const doesHaircutBelongToBarbershop = haircut.userId === user.id;
+    if (!doesHaircutBelongToBarbershop) throw new HaircutDoesNotBelongToBarbershopError();
 
     return {
       id: haircut.id,
