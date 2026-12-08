@@ -1,24 +1,14 @@
 import type { Request, Response } from "express";
-import type { CreateHaircutService } from "@/services/haircut/CreateHaircutService";
-import type { GetHaircutDetailsService } from "@/services/haircut/GetHaircutDetailsService";
-import type { GetHaircutsCountService } from "@/services/haircut/GetHaircutsCountService";
-import type { GetHaircutsListService } from "@/services/haircut/GetHaircutsListService";
-import type { UpdateHaircutService } from "@/services/haircut/UpdateHaircutService";
+import type { HaircutService } from "@/services/haircut/HaircutService";
 
 export class HaircutController {
-  constructor(
-    private readonly createHaircutService: CreateHaircutService,
-    private readonly updateHaircutService: UpdateHaircutService,
-    private readonly getHaircutDetailsService: GetHaircutDetailsService,
-    private readonly getHaircutsCountService: GetHaircutsCountService,
-    private readonly getHaircutsListService: GetHaircutsListService,
-  ) {}
+  constructor(private readonly haircutService: HaircutService) {}
 
   create = async (req: Request, res: Response) => {
     const userId = req.userId;
     const { name, priceInCents, durationInMinutes } = req.body;
 
-    const createdHaircut = await this.createHaircutService.execute({
+    const createdHaircut = await this.haircutService.create({
       name,
       userId,
       priceInCents,
@@ -33,7 +23,7 @@ export class HaircutController {
     const haircutId = req.params.haircutId as string;
     const { name, priceInCents, isActive, durationInMinutes } = req.body;
 
-    const updatedHaircut = await this.updateHaircutService.execute({
+    const updatedHaircut = await this.haircutService.update({
       name,
       userId,
       isActive,
@@ -49,7 +39,7 @@ export class HaircutController {
     const userId = req.userId;
     const haircutId = req.params.haircutId as string;
 
-    const haircut = await this.getHaircutDetailsService.execute({
+    const haircut = await this.haircutService.getDetails({
       userId,
       haircutId,
     });
@@ -60,7 +50,7 @@ export class HaircutController {
   getCount = async (req: Request, res: Response) => {
     const userId = req.userId;
 
-    const haircutsCount = await this.getHaircutsCountService.execute({
+    const haircutsCount = await this.haircutService.getCount({
       userId,
     });
 
@@ -71,7 +61,7 @@ export class HaircutController {
     const userId = req.userId;
     const isActive = req.query.isActive as string;
 
-    const haircuts = await this.getHaircutsListService.execute({
+    const haircuts = await this.haircutService.getList({
       userId,
       isActive,
     });
