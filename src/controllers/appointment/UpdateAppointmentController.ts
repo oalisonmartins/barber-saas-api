@@ -6,12 +6,13 @@ export class UpdateAppointmentController {
     const userId = req.userId;
 
     const appointmentId = req.params.appointmentId as string;
-    const { status, customerName, haircutId } = req.body;
+    const { status, customerName, haircutId, datetime } = req.body;
 
     const updateAppointmentService = new UpdateAppointmentService();
     const updatedAppointment = await updateAppointmentService.execute({
       userId,
       appointmentId,
+      datetime,
       status,
       customerName,
       haircutId,

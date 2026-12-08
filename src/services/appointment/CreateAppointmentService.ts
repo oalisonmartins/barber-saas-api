@@ -5,10 +5,16 @@ interface CreateAppointmentRequest {
   userId: string;
   haircutId: string;
   customerName: string;
+  datetime: Date;
 }
 
 export class CreateAppointmentService {
-  async execute({ userId, haircutId, customerName }: CreateAppointmentRequest) {
+  async execute({
+    userId,
+    haircutId,
+    customerName,
+    datetime,
+  }: CreateAppointmentRequest) {
     const [haircutToSchedule, user] = await Promise.all([
       db.query.haircuts.findFirst({
         where: { id: haircutId },
@@ -36,9 +42,14 @@ export class CreateAppointmentService {
       throw new Error("Selected haircut is not active.");
     }
 
+    const timeZone = "America/Sao_Paulo";
+
+    const date = datetime.toLocaleDateString("sv-SE", { timeZone });
+    const time = datetime.toLocaleTimeString("pt-BR", { timeZone });
+
     const [appointment] = await db
       .insert(appointments)
-      .values({ userId, haircutId, customerName })
+      .values({ userId, haircutId, customerName, date, time })
       .returning();
 
     if (!appointment) {
@@ -49,6 +60,9 @@ export class CreateAppointmentService {
       id: appointment.id,
       haircutId: appointment.haircutId,
       customerName: appointment.customerName,
+      status: appointment.status,
+      date: appointment.date,
+      time: appointment.time,
       createdAt: appointment.createdAt,
       updatedAt: appointment.updatedAt,
     };

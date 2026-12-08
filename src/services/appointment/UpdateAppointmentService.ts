@@ -6,6 +6,7 @@ import type { AppointmentStatus } from "@/enums/appointment";
 interface UpdateAppointmentRequest {
   userId: string;
   appointmentId: string;
+  datetime?: Date;
   status?: AppointmentStatus;
   customerName?: string;
   haircutId?: string;
@@ -15,6 +16,7 @@ export class UpdateAppointmentService {
   async execute({
     userId,
     appointmentId,
+    datetime,
     status,
     customerName,
     haircutId,
@@ -40,9 +42,14 @@ export class UpdateAppointmentService {
       throw new Error("Selected appointment do not belongs to user.");
     }
 
+    const timeZone = "America/Sao_Paulo";
+
+    const date = datetime?.toLocaleDateString("sv-SE", { timeZone });
+    const time = datetime?.toLocaleTimeString("pt-BR", { timeZone });
+
     const [completedAppointment] = await db
       .update(appointments)
-      .set({ status, customerName, haircutId })
+      .set({ status, customerName, date, time, haircutId })
       .where(
         and(
           eq(appointments.id, appointment.id),
@@ -60,6 +67,8 @@ export class UpdateAppointmentService {
       haircutId: completedAppointment.haircutId,
       customerName: completedAppointment.customerName,
       status: completedAppointment.status,
+      date: appointment.date,
+      time: appointment.time,
       createdAt: completedAppointment.createdAt,
       updatedAt: completedAppointment.updatedAt,
     };
