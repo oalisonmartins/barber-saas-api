@@ -2,6 +2,11 @@ import bcrypt from "bcryptjs";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { users } from "@/db/schema";
+import { AuthenticatedBarbershopNotFoundError } from "@/errors/application/barbershop/authenticated-barbershop-not-found-error";
+import { BarbershopAlreadyExistsError } from "@/errors/application/barbershop/barbershop-already-exists-error";
+import { BarbershopCreationFailedError } from "@/errors/application/barbershop/barbershop-creation-failed-error";
+import { BarbershopUpdateFailedError } from "@/errors/application/barbershop/barbershop-update-failed-error";
+import { InvalidCredentialsError } from "@/errors/application/barbershop/invalid-credentials-error";
 import { issueAccessToken } from "@/helpers/issue-access-token";
 import type {
   AuthUserInput,
@@ -18,9 +23,7 @@ export class UserService {
       where: { email: normalizedEmail },
     });
 
-    if (existentUser) {
-      throw new Error("User already exists.");
-    }
+    if (existentUser) throw new BarbershopAlreadyExistsError();
 
     const hashSalt = await bcrypt.genSalt();
     const passwordHash = await bcrypt.hash(password, hashSalt);
@@ -36,9 +39,7 @@ export class UserService {
       })
       .returning();
 
-    if (!user) {
-      throw new Error("User creation failed.");
-    }
+    if (!user) throw new BarbershopCreationFailedError();
 
     return {
       id: user.id,
@@ -55,15 +56,10 @@ export class UserService {
       with: { subscription: { columns: { userId: false } } },
     });
 
-    if (!user) {
-      throw new Error("Invalid e-mail or password.");
-    }
+    if (!user) throw new InvalidCredentialsError();
 
     const isPasswordMatch = await bcrypt.compare(password, user.passwordHash);
-
-    if (!isPasswordMatch) {
-      throw new Error("Invalid e-mail or password.");
-    }
+    if (!isPasswordMatch) throw new InvalidCredentialsError();
 
     const accessToken = issueAccessToken(user.id);
 
@@ -85,9 +81,7 @@ export class UserService {
       columns: { passwordHash: false },
     });
 
-    if (!user) {
-      throw new Error("Authenticated user not found.");
-    }
+    if (!user) throw new AuthenticatedBarbershopNotFoundError();
 
     return {
       id: user.id,
@@ -103,9 +97,7 @@ export class UserService {
       where: { id: userId },
     });
 
-    if (!user) {
-      throw new Error("Authenticated user not found.");
-    }
+    if (!user) throw new AuthenticatedBarbershopNotFoundError();
 
     const nameWithoutWhitespaces = name?.trim();
     const addressWithoutWhitespaces = address?.trim();
@@ -119,9 +111,7 @@ export class UserService {
       .where(eq(users.id, userId))
       .returning();
 
-    if (!updatedUser) {
-      throw new Error("User updation failed.");
-    }
+    if (!updatedUser) throw new BarbershopUpdateFailedError();
 
     return {
       id: updatedUser.id,
