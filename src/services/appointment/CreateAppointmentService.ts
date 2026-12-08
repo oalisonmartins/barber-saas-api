@@ -59,7 +59,7 @@ export class CreateAppointmentService {
       const otherStart = toMinutes(other.time);
       const otherEnd = otherStart + (other.haircut?.durationInMinutes ?? 0);
 
-      return start < otherEnd && otherStart < end;
+      return start <= otherEnd && otherStart <= end;
     });
 
     if (hasConflict) {
