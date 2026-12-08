@@ -1,0 +1,52 @@
+import { db } from "@/db";
+import { services } from "@/db/schema";
+
+interface CreateAppointmentRequest {
+  userId: string;
+  haircutId: string;
+  customerName: string;
+}
+
+export class CreateAppointmentService {
+  async execute({ userId, haircutId, customerName }: CreateAppointmentRequest) {
+    const [haircutToSchedule, user] = await Promise.all([
+      db.query.haircuts.findFirst({
+        where: { id: haircutId },
+      }),
+      db.query.users.findFirst({
+        where: { id: userId },
+      }),
+    ]);
+
+    if (!user) {
+      throw new Error("Authenticated user not found.");
+    }
+
+    if (!haircutToSchedule) {
+      throw new Error("Haircut not found.");
+    }
+
+    const isHaircutBelongsToUser = haircutToSchedule.userId === user.id;
+
+    if (!isHaircutBelongsToUser) {
+      throw new Error("Haircut do not belongs to user.");
+    }
+
+    const [appointment] = await db
+      .insert(services)
+      .values({ userId, haircutId, customerName })
+      .returning();
+
+    if (!appointment) {
+      throw new Error("Error on appointment creation.");
+    }
+
+    return {
+      id: appointment.id,
+      haircutId: appointment.haircutId,
+      customerName: appointment.customerName,
+      createdAt: appointment.createdAt,
+      updatedAt: appointment.updatedAt,
+    };
+  }
+}

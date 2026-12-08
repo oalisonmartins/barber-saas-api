@@ -2,6 +2,7 @@ import { Router } from "express";
 import { AuthUserController } from "@/controllers/user/AuthUserController";
 import { GetUserDetailsController } from "@/controllers/user/GetUserDetailsController";
 import { isAuthenticated } from "@/middlewares/is-authenticated";
+import { CreateAppointmentController } from "./controllers/appointment/CreateAppointmentController";
 import { CreateHaircutController } from "./controllers/haircut/CreateHaircutController";
 import { GetHaircutDetailsController } from "./controllers/haircut/GetHaircutDetailsController";
 import { GetHaircutsCountController } from "./controllers/haircut/GetHaircutsCountController";
@@ -44,4 +45,10 @@ router.get(
   "/subscription",
   isAuthenticated,
   new GetSubscriptionController().handle,
+);
+
+router.post(
+  "/appointments",
+  isAuthenticated,
+  new CreateAppointmentController().handle,
 );
