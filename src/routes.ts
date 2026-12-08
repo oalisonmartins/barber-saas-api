@@ -4,6 +4,7 @@ import { GetUserDetailsController } from "@/controllers/user/GetUserDetailsContr
 import { isAuthenticated } from "@/middlewares/is-authenticated";
 import { CreateAppointmentController } from "./controllers/appointment/CreateAppointmentController";
 import { GetAppointmentsListController } from "./controllers/appointment/GetAppointmentsListController";
+import { UpdateAppointmentController } from "./controllers/appointment/UpdateAppointmentController";
 import { CreateHaircutController } from "./controllers/haircut/CreateHaircutController";
 import { GetHaircutDetailsController } from "./controllers/haircut/GetHaircutDetailsController";
 import { GetHaircutsCountController } from "./controllers/haircut/GetHaircutsCountController";
@@ -57,4 +58,9 @@ router.get(
   "/appointments",
   isAuthenticated,
   new GetAppointmentsListController().handle,
+);
+router.patch(
+  "/appointments/:appointmentId",
+  isAuthenticated,
+  new UpdateAppointmentController().handle,
 );
