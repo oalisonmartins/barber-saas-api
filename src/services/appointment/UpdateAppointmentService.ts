@@ -67,8 +67,8 @@ export class UpdateAppointmentService {
       haircutId: completedAppointment.haircutId,
       customerName: completedAppointment.customerName,
       status: completedAppointment.status,
-      date: appointment.date,
-      time: appointment.time,
+      date: completedAppointment.date,
+      time: completedAppointment.time,
       createdAt: completedAppointment.createdAt,
       updatedAt: completedAppointment.updatedAt,
     };
