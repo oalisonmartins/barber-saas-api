@@ -1,0 +1,40 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "964435bf-a584-464b-b77a-dfec56161ad9",
+  "prevIds": [
+    "e0d9db65-04b7-499e-ba33-3f9498037781"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "haircuts",
+        "duration_in_minutes"
+      ],
+      "writes": [
+        "s|colprop|public.haircuts.duration_in_minutes.default",
+        "s|colprop|public.haircuts.duration_in_minutes.type"
+      ],
+      "reads": [
+        "n|tbl|public.haircuts",
+        "n|sch|public",
+        "n|col|public.haircuts.duration_in_minutes"
+      ],
+      "sqlHash": "d670c5bc77b649be"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"haircuts\",\"duration_in_minutes\"]",
+      "set": {
+        "type": "integer",
+        "default": "30"
+      }
+    }
+  ]
+}

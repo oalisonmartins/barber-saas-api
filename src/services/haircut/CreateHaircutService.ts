@@ -27,13 +27,10 @@ export class CreateHaircutService {
     }
 
     if (userHaircutsCount >= 4 && !user.subscription) {
-      throw new Error("Free users cannot create more than 3 haircuts.");
+      throw new Error("Free users cannot create more than 4 haircuts.");
     }
 
-    const [haircut] = await db
-      .insert(haircuts)
-      .values({ userId, name, priceInCents })
-      .returning();
+    const [haircut] = await db.insert(haircuts).values({ userId, name, priceInCents }).returning();
 
     if (!haircut) {
       throw new Error("Haircut creation failed.");

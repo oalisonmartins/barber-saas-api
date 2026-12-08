@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "6b862c52-489d-4b40-854c-d60151566b3c",
+  "prevIds": [
+    "b39d86af-f951-462f-b295-ecab841bb8a0"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "haircuts",
+        "estimated_duration"
+      ],
+      "writes": [
+        "s|col|public.haircuts.estimated_duration",
+        "n|col|public.haircuts.estimated_duration",
+        "e|col|public.haircuts.estimated_duration"
+      ],
+      "reads": [
+        "n|tbl|public.haircuts",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "haircuts",
+        "name": "estimated_duration",
+        "type": "time",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

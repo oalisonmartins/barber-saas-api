@@ -1,0 +1,1 @@
+ALTER TABLE "haircuts" RENAME COLUMN "estimated_duration" TO "duration_in_minutes";

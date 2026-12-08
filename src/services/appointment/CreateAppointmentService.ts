@@ -1,20 +1,16 @@
 import { db } from "@/db";
 import { appointments } from "@/db/schema";
+import { toMinutes } from "@/helpers/to-minutes";
 
 interface CreateAppointmentRequest {
   userId: string;
   haircutId: string;
   customerName: string;
-  datetime: Date;
+  appointmentDate: string;
 }
 
 export class CreateAppointmentService {
-  async execute({
-    userId,
-    haircutId,
-    customerName,
-    datetime,
-  }: CreateAppointmentRequest) {
+  async execute({ userId, haircutId, customerName, appointmentDate }: CreateAppointmentRequest) {
     const [haircutToSchedule, user] = await Promise.all([
       db.query.haircuts.findFirst({
         where: { id: haircutId },
@@ -42,10 +38,33 @@ export class CreateAppointmentService {
       throw new Error("Selected haircut is not active.");
     }
 
+    const datetime = new Date(appointmentDate);
     const timeZone = "America/Sao_Paulo";
 
     const date = datetime.toLocaleDateString("sv-SE", { timeZone });
     const time = datetime.toLocaleTimeString("pt-BR", { timeZone });
+
+    const sameDayAppointments = await db.query.appointments.findMany({
+      where: {
+        userId,
+        date: date,
+      },
+      with: { haircut: { columns: { durationInMinutes: true } } },
+    });
+
+    const start = toMinutes(time);
+    const end = start + haircutToSchedule.durationInMinutes;
+
+    const hasConflict = sameDayAppointments.some((other) => {
+      const otherStart = toMinutes(other.time);
+      const otherEnd = otherStart + (other.haircut?.durationInMinutes ?? 0);
+
+      return start <= otherEnd && otherStart <= end;
+    });
+
+    if (hasConflict) {
+      throw new Error("Existing appointment in schedule.");
+    }
 
     const [appointment] = await db
       .insert(appointments)

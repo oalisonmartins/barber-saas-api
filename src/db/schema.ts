@@ -12,14 +12,12 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 
-export const appointmentStatus = pgEnum("appointment_status", [
-  "pending",
-  "completed",
-]);
+export const appointmentStatus = pgEnum("appointment_status", ["pending", "completed"]);
 
 export const haircuts = pgTable("haircuts", {
   id: uuid().defaultRandom().primaryKey(),
   name: text().notNull(),
+  durationInMinutes: integer("duration_in_minutes").notNull().default(30),
   priceInCents: integer("price_in_cents").notNull(),
   isActive: boolean("is_active").default(true).notNull(),
   userId: uuid("user_id")

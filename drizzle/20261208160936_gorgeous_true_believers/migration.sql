@@ -1,0 +1,2 @@
+ALTER TABLE "haircuts" ALTER COLUMN "duration_in_minutes" SET DATA TYPE integer USING (EXTRACT(EPOCH FROM "duration_in_minutes") / 60)::integer;--> statement-breakpoint
+ALTER TABLE "haircuts" ALTER COLUMN "duration_in_minutes" SET DEFAULT 30;
