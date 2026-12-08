@@ -27,9 +27,13 @@ export class CreateAppointmentService {
     }
 
     const isHaircutBelongsToUser = haircutToSchedule.userId === user.id;
-
     if (!isHaircutBelongsToUser) {
-      throw new Error("Haircut do not belongs to user.");
+      throw new Error("Selected haircut do not belongs to user.");
+    }
+
+    const isHaircutActive = haircutToSchedule.isActive;
+    if (!isHaircutActive) {
+      throw new Error("Selected haircut is not active.");
     }
 
     const [appointment] = await db
@@ -38,7 +42,7 @@ export class CreateAppointmentService {
       .returning();
 
     if (!appointment) {
-      throw new Error("Error on appointment creation.");
+      throw new Error("Appointment creation failed.");
     }
 
     return {
