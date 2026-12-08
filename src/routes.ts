@@ -20,8 +20,8 @@ router.patch("/users", isAuthenticated, userController.update);
 const haircutController = new HaircutController(new HaircutService());
 router.post("/haircuts", isAuthenticated, haircutController.create);
 router.patch("/haircuts/:haircutId", isAuthenticated, haircutController.update);
-router.get("/haircuts/:haircutId", isAuthenticated, haircutController.getDetails);
 router.get("/haircuts/count", isAuthenticated, haircutController.getCount);
+router.get("/haircuts/:haircutId", isAuthenticated, haircutController.getDetails);
 router.get("/haircuts", isAuthenticated, haircutController.getList);
 
 const subscriptionController = new SubscriptionController(new SubscriptionService());
