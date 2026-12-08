@@ -34,6 +34,7 @@ export class GetHaircutDetailsService {
       id: haircut.id,
       name: haircut.name,
       priceInCents: haircut.priceInCents,
+      durationInMinutes: haircut.durationInMinutes,
       isActive: haircut.isActive,
       createdAt: haircut.createdAt,
       updatedAt: haircut.updatedAt,
