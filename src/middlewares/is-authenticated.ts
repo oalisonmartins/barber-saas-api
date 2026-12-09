@@ -1,16 +1,21 @@
-import type { NextFunction, Request, Response } from "express";
+import type { FastifyReply, FastifyRequest } from "fastify";
 import jwt from "jsonwebtoken";
 import { AccessTokenSubjectMissingError } from "@/errors/application/auth/access-token-subject-missing-error";
+import { AuthenticatedBarbershopNotFoundError } from "@/errors/application/barbershop/authenticated-barbershop-not-found-error";
 import { getJwtSecret } from "@/helpers/get-jwt-secret";
 
-export function isAuthenticated(req: Request, res: Response, next: NextFunction) {
+export async function isAuthenticated(req: FastifyRequest, _reply: FastifyReply) {
   const authorizationHeader = req.headers.authorization;
 
-  if (!authorizationHeader) return res.status(401).end();
+  if (!authorizationHeader) {
+    throw new AuthenticatedBarbershopNotFoundError();
+  }
 
   const accessToken = authorizationHeader.split(" ")[1];
 
-  if (!accessToken) return res.status(401).end();
+  if (!accessToken) {
+    throw new AuthenticatedBarbershopNotFoundError();
+  }
 
   const secret = getJwtSecret();
   let payload: string | jwt.JwtPayload;
@@ -18,14 +23,12 @@ export function isAuthenticated(req: Request, res: Response, next: NextFunction)
   try {
     payload = jwt.verify(accessToken, secret);
   } catch {
-    return res.status(401).end();
+    throw new AuthenticatedBarbershopNotFoundError();
   }
 
-  const { sub } = payload;
+  if (typeof payload === "string" || !payload.sub) {
+    throw new AccessTokenSubjectMissingError();
+  }
 
-  if (!sub || typeof sub !== "string") throw new AccessTokenSubjectMissingError();
-
-  req.userId = sub;
-
-  return next();
+  req.userId = payload.sub;
 }
