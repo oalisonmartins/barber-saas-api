@@ -1,11 +1,20 @@
-import type { Request, Response } from "express";
+import type { FastifyReply, FastifyRequest } from "fastify";
 import type { AppointmentStatus } from "@/enums/appointment";
 import type { AppointmentService } from "@/services/appointment/AppointmentService";
 
 export class AppointmentController {
   constructor(private readonly appointmentService: AppointmentService) {}
 
-  create = async (req: Request, res: Response) => {
+  create = async (
+    req: FastifyRequest<{
+      Body: {
+        haircutId: string;
+        customerName: string;
+        appointmentDate: string;
+      };
+    }>,
+    reply: FastifyReply,
+  ) => {
     const userId = req.userId;
     const { haircutId, customerName, appointmentDate } = req.body;
 
@@ -16,12 +25,23 @@ export class AppointmentController {
       appointmentDate,
     });
 
-    return res.status(201).json({ appointment });
+    return reply.status(201).send({ appointment });
   };
 
-  update = async (req: Request, res: Response) => {
+  update = async (
+    req: FastifyRequest<{
+      Body: {
+        status: AppointmentStatus;
+        customerName: string;
+        haircutId: string;
+        appointmentDate: string;
+      };
+      Params: { appointmentId: string };
+    }>,
+    reply: FastifyReply,
+  ) => {
     const userId = req.userId;
-    const appointmentId = req.params.appointmentId as string;
+    const { appointmentId } = req.params;
     const { status, customerName, haircutId, appointmentDate } = req.body;
 
     const updatedAppointment = await this.appointmentService.update({
@@ -33,18 +53,25 @@ export class AppointmentController {
       haircutId,
     });
 
-    return res.status(200).json({ updatedAppointment });
+    return reply.status(200).send({ updatedAppointment });
   };
 
-  getList = async (req: Request, res: Response) => {
+  getList = async (
+    req: FastifyRequest<{
+      Querystring: {
+        status: AppointmentStatus;
+      };
+    }>,
+    reply: FastifyReply,
+  ) => {
     const userId = req.userId;
-    const status = req.query.status as AppointmentStatus;
+    const { status } = req.query;
 
     const appointments = await this.appointmentService.getList({
       userId,
       status,
     });
 
-    return res.status(200).json({ appointments });
+    return reply.status(200).send({ appointments });
   };
 }
