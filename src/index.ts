@@ -11,14 +11,20 @@ const app = Fastify();
 app.setValidatorCompiler(validatorCompiler);
 app.setSerializerCompiler(serializerCompiler);
 
-app.register(fastifyCors);
+app.register(fastifyCors, {
+  methods: ["GET", "HEAD", "PUT", "POST", "PATCH", "DELETE"],
+});
 
 app.register(router);
 
 app.setErrorHandler(errorHandler);
 
-const port = Number(process.env.PORT) ?? 3333;
+const port = Number(process.env.PORT ?? 3333);
 
-app.listen({ port }, () => {
+app.listen({ port, host: "0.0.0.0" }, (error) => {
+  if (error) {
+    console.error(error);
+    process.exit(1);
+  }
   console.log(`API rodando na porta ${port}!!`);
 });
