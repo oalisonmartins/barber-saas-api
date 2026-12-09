@@ -1,11 +1,11 @@
 import { NeonDbError } from "@neondatabase/serverless";
 import { DrizzleQueryError } from "drizzle-orm";
-import type { NextFunction, Request, Response } from "express";
+import type { FastifyReply, FastifyRequest } from "fastify";
 import { AppError } from "@/errors/app-error";
 
-export function errorHandler(error: Error, req: Request, res: Response, _next: NextFunction) {
+export function errorHandler(error: Error, req: FastifyRequest, reply: FastifyReply) {
   const send = (statusCode: number, message: string, code: string) => {
-    return res.status(statusCode).send({
+    reply.status(statusCode).send({
       code,
       message,
       statusCode,
@@ -16,28 +16,31 @@ export function errorHandler(error: Error, req: Request, res: Response, _next: N
   if (error instanceof AppError) {
     if (error.statusCode >= 500) {
       console.error(error);
-      return send(error.statusCode, "Internal Server Error.", "INTERNAL_SERVER");
+      send(error.statusCode, "Internal Server Error.", "INTERNAL_SERVER");
     }
 
-    return send(error.statusCode, error.message, error.code);
+    send(error.statusCode, error.message, error.code);
   }
 
   if (error instanceof DrizzleQueryError && error.cause instanceof NeonDbError) {
     switch (error.cause.code) {
       case "23505":
-        return send(409, "Resource already exists.", "RESOURCE_ALREADY_EXISTS");
+        send(409, "Resource already exists.", "RESOURCE_ALREADY_EXISTS");
+        break;
       case "23503":
-        return send(409, `${error.cause.constraint} constraint violated.`, "CONSTRAINT_VIOLATED");
+        send(409, `${error.cause.constraint} constraint violated.`, "CONSTRAINT_VIOLATED");
+        break;
       case "22P02":
-        return send(409, "Invalid input format.", "INVALID_INPUT_FORMAT");
+        send(409, "Invalid input format.", "INVALID_INPUT_FORMAT");
+        break;
     }
   }
 
   if ("status" in error && typeof error.status === "number" && error.status < 500) {
     const errorCode = error.message.split(" ").join("_").toUpperCase();
-    return send(error.status, error.message, errorCode);
+    send(error.status, error.message, errorCode);
   }
 
   console.error(error);
-  return send(500, "Internal Server Error.", "INTERNAL_SERVER");
+  send(500, "Internal Server Error.", "INTERNAL_SERVER");
 }
