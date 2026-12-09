@@ -1,11 +1,11 @@
 import { NeonDbError } from "@neondatabase/serverless";
 import { DrizzleQueryError } from "drizzle-orm";
-import type { NextFunction, Request, Response } from "express";
+import type { FastifyReply, FastifyRequest } from "fastify";
 import { AppError } from "@/errors/app-error";
 
-export function errorHandler(error: Error, req: Request, res: Response, _next: NextFunction) {
+export function errorHandler(error: Error, req: FastifyRequest, reply: FastifyReply) {
   const send = (statusCode: number, message: string, code: string) => {
-    return res.status(statusCode).send({
+    return reply.status(statusCode).send({
       code,
       message,
       statusCode,
@@ -33,9 +33,9 @@ export function errorHandler(error: Error, req: Request, res: Response, _next: N
     }
   }
 
-  if ("status" in error && typeof error.status === "number" && error.status < 500) {
+  if ("statusCode" in error && typeof error.statusCode === "number" && error.statusCode < 500) {
     const errorCode = error.message.split(" ").join("_").toUpperCase();
-    return send(error.status, error.message, errorCode);
+    return send(error.statusCode, error.message, errorCode);
   }
 
   console.error(error);

@@ -1,21 +1,30 @@
 import "dotenv/config";
 
-import cors from "cors";
-import Express from "express";
+import fastifyCors from "@fastify/cors";
+import { serializerCompiler, validatorCompiler } from "@fastify/type-provider-zod";
+import Fastify from "fastify";
 import { errorHandler } from "./middlewares/error-handler";
 import { router } from "./routes";
 
-const app = Express();
+const app = Fastify();
 
-app.use(Express.json());
-app.use(cors());
+app.setValidatorCompiler(validatorCompiler);
+app.setSerializerCompiler(serializerCompiler);
 
-app.use(router);
+app.register(fastifyCors, {
+  methods: ["GET", "HEAD", "PUT", "POST", "PATCH", "DELETE"],
+});
 
-app.use(errorHandler);
+app.register(router);
 
-const port = process.env.PORT ?? 3333;
+app.setErrorHandler(errorHandler);
 
-app.listen(port, () => {
+const port = Number(process.env.PORT ?? 3333);
+
+app.listen({ port, host: "0.0.0.0" }, (error) => {
+  if (error) {
+    console.error(error);
+    process.exit(1);
+  }
   console.log(`API rodando na porta ${port}!!`);
 });

@@ -1,34 +1,43 @@
-import type { Request, Response } from "express";
+import type { FastifyReply, FastifyRequest } from "fastify";
 import type { UserService } from "@/services/user/UserService";
 
 export class UserController {
   constructor(private readonly userService: UserService) {}
 
-  create = async (req: Request, res: Response) => {
+  create = async (
+    req: FastifyRequest<{ Body: { name: string; email: string; password: string } }>,
+    reply: FastifyReply,
+  ) => {
     const { name, email, password } = req.body;
 
     const user = await this.userService.create({ name, email, password });
 
-    return res.status(201).json({ user });
+    return reply.status(201).send({ user });
   };
 
-  auth = async (req: Request, res: Response) => {
+  auth = async (
+    req: FastifyRequest<{ Body: { email: string; password: string } }>,
+    reply: FastifyReply,
+  ) => {
     const { email, password } = req.body;
 
     const session = await this.userService.auth({ email, password });
 
-    return res.status(200).json({ session });
+    return reply.status(200).send({ session });
   };
 
-  getDetails = async (req: Request, res: Response) => {
+  getDetails = async (req: FastifyRequest, reply: FastifyReply) => {
     const userId = req.userId;
 
     const user = await this.userService.getDetails({ userId });
 
-    return res.status(200).json({ user });
+    return reply.status(200).send({ user });
   };
 
-  update = async (req: Request, res: Response) => {
+  update = async (
+    req: FastifyRequest<{ Body: { name: string; address: string } }>,
+    reply: FastifyReply,
+  ) => {
     const userId = req.userId;
     const { name, address } = req.body;
 
@@ -38,6 +47,6 @@ export class UserController {
       address,
     });
 
-    return res.status(200).json({ updatedUser });
+    return reply.status(200).send({ updatedUser });
   };
 }

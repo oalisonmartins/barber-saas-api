@@ -1,10 +1,19 @@
-import type { Request, Response } from "express";
+import type { FastifyReply, FastifyRequest } from "fastify";
 import type { HaircutService } from "@/services/haircut/HaircutService";
 
 export class HaircutController {
   constructor(private readonly haircutService: HaircutService) {}
 
-  create = async (req: Request, res: Response) => {
+  create = async (
+    req: FastifyRequest<{
+      Body: {
+        name: string;
+        priceInCents: number;
+        durationInMinutes: number;
+      };
+    }>,
+    reply: FastifyReply,
+  ) => {
     const userId = req.userId;
     const { name, priceInCents, durationInMinutes } = req.body;
 
@@ -15,12 +24,23 @@ export class HaircutController {
       durationInMinutes,
     });
 
-    return res.status(201).json({ createdHaircut });
+    return reply.status(201).send({ createdHaircut });
   };
 
-  update = async (req: Request, res: Response) => {
+  update = async (
+    req: FastifyRequest<{
+      Params: { haircutId: string };
+      Body: {
+        name: string;
+        priceInCents: number;
+        isActive: boolean;
+        durationInMinutes: number;
+      };
+    }>,
+    reply: FastifyReply,
+  ) => {
     const userId = req.userId;
-    const haircutId = req.params.haircutId as string;
+    const { haircutId } = req.params;
     const { name, priceInCents, isActive, durationInMinutes } = req.body;
 
     const updatedHaircut = await this.haircutService.update({
@@ -32,10 +52,15 @@ export class HaircutController {
       durationInMinutes,
     });
 
-    return res.status(200).send({ updatedHaircut });
+    return reply.status(200).send({ updatedHaircut });
   };
 
-  getDetails = async (req: Request, res: Response) => {
+  getDetails = async (
+    req: FastifyRequest<{
+      Params: { haircutId: string };
+    }>,
+    reply: FastifyReply,
+  ) => {
     const userId = req.userId;
     const haircutId = req.params.haircutId as string;
 
@@ -44,28 +69,35 @@ export class HaircutController {
       haircutId,
     });
 
-    return res.status(200).json({ haircut });
+    return reply.status(200).send({ haircut });
   };
 
-  getCount = async (req: Request, res: Response) => {
+  getCount = async (req: FastifyRequest, reply: FastifyReply) => {
     const userId = req.userId;
 
     const haircutsCount = await this.haircutService.getCount({
       userId,
     });
 
-    return res.status(200).json({ haircutsCount });
+    return reply.status(200).send({ haircutsCount });
   };
 
-  getList = async (req: Request, res: Response) => {
+  getList = async (
+    req: FastifyRequest<{
+      Querystring: {
+        isActive: string;
+      };
+    }>,
+    reply: FastifyReply,
+  ) => {
     const userId = req.userId;
-    const isActive = req.query.isActive as string;
+    const isActive = req.query.isActive;
 
     const haircuts = await this.haircutService.getList({
       userId,
       isActive,
     });
 
-    return res.status(200).json({ haircuts });
+    return reply.status(200).send({ haircuts });
   };
 }
