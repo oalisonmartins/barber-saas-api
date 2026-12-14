@@ -1,5 +1,6 @@
 import z from "zod";
 import { APPOINTMENTS_STATUS } from "@/enums/appointment";
+import { haircutSchema } from "../haircut/haircut-schema";
 
 export const getAppointmentsListQueryParamsSchema = z.object({
   status: z.enum(APPOINTMENTS_STATUS).optional(),
@@ -16,17 +17,7 @@ export const getAppointmentsListResponseSchema = z.object({
       time: z.iso.time(),
       createdAt: z.date(),
       updatedAt: z.date(),
-      haircut: z
-        .object({
-          id: z.uuid(),
-          name: z.string().trim().nonempty(),
-          durationInMinutes: z.int().positive(),
-          priceInCents: z.int().nonnegative(),
-          isActive: z.boolean(),
-          createdAt: z.date(),
-          updatedAt: z.date(),
-        })
-        .nullable(),
+      haircut: haircutSchema.nullable(),
     }),
   ),
 });
