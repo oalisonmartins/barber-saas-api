@@ -12,14 +12,17 @@ import { HaircutDoesNotBelongToBarbershopError } from "@/errors/application/hair
 import { HaircutNotFoundError } from "@/errors/application/haircut/haircut-not-found-error";
 import { InactiveHaircutSelectedError } from "@/errors/application/haircut/inactive-haircut-selected-error";
 import { hasAppointmentsConflict } from "@/helpers/has-appointments-conflict";
-import type {
-  CreateAppointmentInput,
-  GetAppointmentsListInput,
-  UpdateAppointmentInput,
-} from "@/types/appointment";
+import type { CreateAppointmentInput, CreateAppointmentOutput } from "@/types/appointment/create-appointment";
+import type { GetAppointmentsListInput, GetAppointmentsListOutput } from "@/types/appointment/get-appointments-list";
+import type { UpdateAppointmentInput, UpdateAppointmentOutput } from "@/types/appointment/update-appointment";
 
 export class AppointmentService {
-  async create({ userId, haircutId, customerName, appointmentDate }: CreateAppointmentInput) {
+  async create({
+    userId,
+    haircutId,
+    customerName,
+    appointmentDate,
+  }: CreateAppointmentInput): Promise<CreateAppointmentOutput> {
     const [haircutToSchedule, user] = await Promise.all([
       db.query.haircuts.findFirst({
         where: { id: haircutId },
@@ -29,20 +32,32 @@ export class AppointmentService {
       }),
     ]);
 
-    if (!user) throw new AuthenticatedBarbershopNotFoundError();
-    if (!haircutToSchedule) throw new HaircutNotFoundError();
+    if (!user) {
+      throw new AuthenticatedBarbershopNotFoundError();
+    }
+
+    if (!haircutToSchedule) {
+      throw new HaircutNotFoundError();
+    }
 
     const doesHaircutBelongToBarbershop = haircutToSchedule.userId === user.id;
-    if (!doesHaircutBelongToBarbershop) throw new HaircutDoesNotBelongToBarbershopError();
+
+    if (!doesHaircutBelongToBarbershop) {
+      throw new HaircutDoesNotBelongToBarbershopError();
+    }
 
     const isHaircutActive = haircutToSchedule.isActive;
-    if (!isHaircutActive) throw new InactiveHaircutSelectedError();
+
+    if (!isHaircutActive) {
+      throw new InactiveHaircutSelectedError();
+    }
 
     const datetime = new Date(appointmentDate);
 
     const date = datetime.toLocaleDateString("sv-SE", {
       timeZone: DEFAULT_TIMEZONE,
     });
+
     const time = datetime.toLocaleTimeString("pt-BR", {
       timeZone: DEFAULT_TIMEZONE,
     });
@@ -64,17 +79,21 @@ export class AppointmentService {
       .values({ userId, haircutId, customerName, date, time })
       .returning();
 
-    if (!appointment) throw new AppointmentCreationFailedError();
+    if (!appointment) {
+      throw new AppointmentCreationFailedError();
+    }
 
     return {
-      id: appointment.id,
-      haircutId: appointment.haircutId,
-      customerName: appointment.customerName,
-      status: appointment.status,
-      date: appointment.date,
-      time: appointment.time,
-      createdAt: appointment.createdAt,
-      updatedAt: appointment.updatedAt,
+      appointment: {
+        id: appointment.id,
+        haircutId: appointment.haircutId,
+        customerName: appointment.customerName,
+        status: appointment.status,
+        date: appointment.date,
+        time: appointment.time,
+        createdAt: appointment.createdAt,
+        updatedAt: appointment.updatedAt,
+      },
     };
   }
 
@@ -85,7 +104,7 @@ export class AppointmentService {
     appointmentDate,
     customerName,
     status,
-  }: UpdateAppointmentInput) {
+  }: UpdateAppointmentInput): Promise<UpdateAppointmentOutput> {
     const [user, appointment] = await Promise.all([
       db.query.users.findFirst({
         where: { id: userId },
@@ -95,11 +114,19 @@ export class AppointmentService {
       }),
     ]);
 
-    if (!user) throw new AuthenticatedBarbershopNotFoundError();
-    if (!appointment) throw new AppointmentNotFoundError();
+    if (!user) {
+      throw new AuthenticatedBarbershopNotFoundError();
+    }
+
+    if (!appointment) {
+      throw new AppointmentNotFoundError();
+    }
 
     const doesAppointmentBelongToBarbershop = appointment.userId === user.id;
-    if (!doesAppointmentBelongToBarbershop) throw new AppointmentDoesNotBelongToBarbershopError();
+
+    if (!doesAppointmentBelongToBarbershop) {
+      throw new AppointmentDoesNotBelongToBarbershopError();
+    }
 
     const datetime = appointmentDate ? new Date(appointmentDate) : undefined;
 
@@ -112,11 +139,19 @@ export class AppointmentService {
 
     if (appointmentDate || haircutId) {
       const haircut = await db.query.haircuts.findFirst({
-        where: { id: haircutId ?? appointment.haircutId, userId },
+        where: {
+          id: haircutId ?? appointment.haircutId,
+          userId,
+        },
       });
 
-      if (!haircut) throw new HaircutNotFoundError();
-      if (haircutId && !haircut.isActive) throw new InactiveHaircutSelectedError();
+      if (!haircut) {
+        throw new HaircutNotFoundError();
+      }
+
+      if (haircutId && !haircut.isActive) {
+        throw new InactiveHaircutSelectedError();
+      }
 
       const sameDayAppointments = await db.query.appointments.findMany({
         where: {
@@ -127,13 +162,7 @@ export class AppointmentService {
         with: { haircut: { columns: { durationInMinutes: true } } },
       });
 
-      if (
-        hasAppointmentsConflict(
-          time ?? appointment.time,
-          haircut.durationInMinutes,
-          sameDayAppointments,
-        )
-      ) {
+      if (hasAppointmentsConflict(time ?? appointment.time, haircut.durationInMinutes, sameDayAppointments)) {
         throw new ExistingAppointmentInScheduleError();
       }
     }
@@ -144,21 +173,25 @@ export class AppointmentService {
       .where(and(eq(appointments.id, appointment.id), eq(appointments.userId, user.id)))
       .returning();
 
-    if (!updatedAppointment) throw new AppointmentUpdateFailedError();
+    if (!updatedAppointment) {
+      throw new AppointmentUpdateFailedError();
+    }
 
     return {
-      id: updatedAppointment.id,
-      haircutId: updatedAppointment.haircutId,
-      customerName: updatedAppointment.customerName,
-      status: updatedAppointment.status,
-      date: updatedAppointment.date,
-      time: updatedAppointment.time,
-      createdAt: updatedAppointment.createdAt,
-      updatedAt: updatedAppointment.updatedAt,
+      appointment: {
+        id: updatedAppointment.id,
+        haircutId: updatedAppointment.haircutId,
+        customerName: updatedAppointment.customerName,
+        status: updatedAppointment.status,
+        date: updatedAppointment.date,
+        time: updatedAppointment.time,
+        createdAt: updatedAppointment.createdAt,
+        updatedAt: updatedAppointment.updatedAt,
+      },
     };
   }
 
-  async getList({ userId, status }: GetAppointmentsListInput) {
+  async getList({ userId, status }: GetAppointmentsListInput): Promise<GetAppointmentsListOutput> {
     const appointments = await db.query.appointments.findMany({
       where: {
         userId,
@@ -166,12 +199,16 @@ export class AppointmentService {
       },
       with: {
         haircut: {
-          columns: { userId: false },
+          columns: {
+            userId: false,
+          },
         },
       },
-      orderBy: { createdAt: "desc" },
+      orderBy: {
+        createdAt: "desc",
+      },
     });
 
-    return appointments;
+    return { appointments };
   }
 }
