@@ -4,7 +4,10 @@ import fastifyCors from "@fastify/cors";
 import { serializerCompiler, validatorCompiler } from "@fastify/type-provider-zod";
 import Fastify from "fastify";
 import { errorHandler } from "./middlewares/error-handler";
-import { router } from "./routes";
+import { appointmentRoutes } from "./routes/appointment";
+import { haircutRoutes } from "./routes/haircut";
+import { subscriptionRoutes } from "./routes/subscription";
+import { userRoutes } from "./routes/user";
 
 const app = Fastify();
 
@@ -15,7 +18,10 @@ app.register(fastifyCors, {
   methods: ["GET", "HEAD", "PUT", "POST", "PATCH", "DELETE"],
 });
 
-app.register(router);
+app.register(userRoutes);
+app.register(haircutRoutes);
+app.register(appointmentRoutes);
+app.register(subscriptionRoutes);
 
 app.setErrorHandler(errorHandler);
 

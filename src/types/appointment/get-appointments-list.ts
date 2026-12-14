@@ -1,0 +1,29 @@
+import type { AppointmentStatus } from "@/enums/appointment";
+
+export interface GetAppointmentsListInput {
+  userId: string;
+  status?: AppointmentStatus;
+}
+
+export interface GetAppointmentsListOutput {
+  appointments: Array<{
+    id: string;
+    userId: string;
+    haircutId: string;
+    customerName: string;
+    status: AppointmentStatus | null;
+    date: string;
+    time: string;
+    createdAt: Date;
+    updatedAt: Date;
+    haircut: {
+      id: string;
+      name: string;
+      durationInMinutes: number;
+      priceInCents: number;
+      isActive: boolean;
+      createdAt: Date;
+      updatedAt: Date;
+    } | null;
+  }>;
+}
