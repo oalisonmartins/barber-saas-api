@@ -1,16 +1,5 @@
 import { sql } from "drizzle-orm";
-import {
-  boolean,
-  date,
-  integer,
-  pgEnum,
-  pgTable,
-  text,
-  time,
-  timestamp,
-  unique,
-  uuid,
-} from "drizzle-orm/pg-core";
+import { boolean, date, integer, pgEnum, pgTable, text, time, timestamp, unique, uuid } from "drizzle-orm/pg-core";
 
 export const appointmentStatus = pgEnum("appointment_status", ["pending", "completed"]);
 
