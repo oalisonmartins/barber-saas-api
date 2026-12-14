@@ -5,13 +5,13 @@ import { AuthenticatedBarbershopNotFoundError } from "@/errors/application/barbe
 import { getJwtSecret } from "@/helpers/get-jwt-secret";
 
 export async function isAuthenticated(req: FastifyRequest, _reply: FastifyReply) {
-  const authorizationHeader = req.headers.authorization;
+  const authorization = req.headers.authorization;
 
-  if (!authorizationHeader) {
+  if (!authorization) {
     throw new AuthenticatedBarbershopNotFoundError();
   }
 
-  const accessToken = authorizationHeader.split(" ")[1];
+  const accessToken = authorization.split(" ")[1];
 
   if (!accessToken) {
     throw new AuthenticatedBarbershopNotFoundError();
