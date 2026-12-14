@@ -6,11 +6,7 @@ interface ScheduledAppointment {
   haircut: { durationInMinutes: number } | null;
 }
 
-export function hasAppointmentsConflict(
-  time: string,
-  durationInMinutes: number,
-  others: ScheduledAppointment[],
-) {
+export function hasAppointmentsConflict(time: string, durationInMinutes: number, others: ScheduledAppointment[]) {
   const start = toMinutes(time);
   const end = start + durationInMinutes;
 
