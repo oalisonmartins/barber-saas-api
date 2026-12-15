@@ -9,9 +9,9 @@ export const haircuts = pgTable("haircuts", {
   durationInMinutes: integer("duration_in_minutes").notNull().default(30),
   priceInCents: integer("price_in_cents").notNull(),
   isActive: boolean("is_active").default(true).notNull(),
-  userId: uuid("user_id")
+  barbershopId: uuid("barbershop_id")
     .notNull()
-    .references(() => users.id),
+    .references(() => barbershops.id),
   createdAt: timestamp("created_at").default(sql`now()`).notNull(),
   updatedAt: timestamp("updated_at").default(sql`now()`).notNull(),
 });
@@ -27,9 +27,9 @@ export const appointments = pgTable("appointments", {
   haircutId: uuid("haircut_id")
     .notNull()
     .references(() => haircuts.id),
-  userId: uuid("user_id")
+  barbershopId: uuid("barbershop_id")
     .notNull()
-    .references(() => users.id),
+    .references(() => barbershops.id),
 });
 
 export const subscriptions = pgTable(
@@ -40,15 +40,15 @@ export const subscriptions = pgTable(
     priceId: text("price_id").notNull(),
     createdAt: timestamp("created_at").default(sql`now()`).notNull(),
     updatedAt: timestamp("updated_at").default(sql`now()`).notNull(),
-    userId: uuid("user_id")
+    barbershopId: uuid("barbershop_id")
       .notNull()
-      .references(() => users.id),
+      .references(() => barbershops.id),
   },
-  (table) => [unique("subscriptions_user_id_key").on(table.userId)],
+  (table) => [unique("subscriptions_barbershop_id_key").on(table.barbershopId)],
 );
 
-export const users = pgTable(
-  "users",
+export const barbershops = pgTable(
+  "barbershops",
   {
     id: uuid().defaultRandom().primaryKey(),
     name: text().notNull(),
@@ -59,5 +59,5 @@ export const users = pgTable(
     createdAt: timestamp("created_at").default(sql`now()`).notNull(),
     updatedAt: timestamp("updated_at").default(sql`now()`).notNull(),
   },
-  (table) => [unique("users_email_key").on(table.email)],
+  (table) => [unique("barbershops_email_key").on(table.email)],
 );
