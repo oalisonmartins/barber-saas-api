@@ -21,13 +21,13 @@ export class HaircutController {
       Reply: CreateHaircutResponse;
     }>,
   ) {
-    const userId = request.userId;
+    const barbershopId = request.barbershopId;
 
     const { name, priceInCents, durationInMinutes } = request.body;
 
     const { haircut } = await this.haircutService.create({
       name,
-      userId,
+      barbershopId,
       priceInCents,
       durationInMinutes,
     });
@@ -44,14 +44,14 @@ export class HaircutController {
       Reply: UpdateHaircutResponse;
     }>,
   ) {
-    const userId = request.userId;
+    const barbershopId = request.barbershopId;
 
     const { haircutId } = request.params;
     const { name, priceInCents, isActive, durationInMinutes } = request.body;
 
     const { haircut } = await this.haircutService.update({
       name,
-      userId,
+      barbershopId,
       isActive,
       haircutId,
       priceInCents,
@@ -67,9 +67,9 @@ export class HaircutController {
       Reply: GetHaircutsCountResponse;
     }>,
   ) {
-    const userId = request.userId;
+    const barbershopId = request.barbershopId;
 
-    const { haircutsCount } = await this.haircutService.getCount({ userId });
+    const { haircutsCount } = await this.haircutService.getCount({ barbershopId });
 
     return reply.status(200).send({ haircutsCount });
   }
@@ -82,11 +82,11 @@ export class HaircutController {
       Reply: GetHaircutDetailsResponse;
     }>,
   ) {
-    const userId = request.userId;
+    const barbershopId = request.barbershopId;
 
     const { haircutId } = request.params;
 
-    const { haircut } = await this.haircutService.getDetails({ userId, haircutId });
+    const { haircut } = await this.haircutService.getDetails({ barbershopId, haircutId });
 
     return reply.status(200).send({ haircut });
   }
@@ -99,11 +99,11 @@ export class HaircutController {
       Reply: GetHaircutsListResponse;
     }>,
   ) {
-    const userId = request.userId;
+    const barbershopId = request.barbershopId;
 
     const { isActive } = request.query;
 
-    const { haircuts } = await this.haircutService.getList({ userId, isActive });
+    const { haircuts } = await this.haircutService.getList({ barbershopId, isActive });
 
     return reply.status(200).send({ haircuts });
   }
