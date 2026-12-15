@@ -5,16 +5,16 @@ import type { SubscriptionService } from "@/services/subscription/subscription-s
 export class SubscriptionController {
   constructor(private readonly subscriptionService: SubscriptionService) {}
 
-  get = async (
+  async get(
     request: FastifyRequest,
     reply: FastifyReply<{
       Reply: GetSubscriptionResponse;
     }>,
-  ) => {
-    const userId = request.userId;
+  ) {
+    const barbershopId = request.barbershopId;
 
-    const { subscription } = await this.subscriptionService.get({ userId });
+    const { subscription } = await this.subscriptionService.get({ barbershopId });
 
     return reply.status(200).send({ subscription });
-  };
+  }
 }

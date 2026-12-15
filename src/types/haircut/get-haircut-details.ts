@@ -1,5 +1,5 @@
 export interface GetHaircutDetailsInput {
-  userId: string;
+  barbershopId: string;
   haircutId: string;
 }
 

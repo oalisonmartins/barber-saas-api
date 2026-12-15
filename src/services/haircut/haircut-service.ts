@@ -16,28 +16,31 @@ import type { UpdateHaircutInput, UpdateHaircutOutput } from "@/types/haircut/up
 
 export class HaircutService {
   async create({
-    userId,
+    barbershopId,
     name,
     priceInCents,
     durationInMinutes = 30,
   }: CreateHaircutInput): Promise<CreateHaircutOutput> {
-    const [userHaircutsCount, user] = await Promise.all([
-      db.$count(haircuts, eq(haircuts.userId, userId)),
-      db.query.users.findFirst({
-        where: { id: userId },
+    const [barbershopHaircutsCount, barbershop] = await Promise.all([
+      db.$count(haircuts, eq(haircuts.barbershopId, barbershopId)),
+      db.query.barbershops.findFirst({
+        where: { id: barbershopId },
         with: { subscription: true },
       }),
     ]);
 
-    if (!user) {
+    if (!barbershop) {
       throw new AuthenticatedBarbershopNotFoundError();
     }
 
-    if (userHaircutsCount >= 4 && user.subscription?.status !== "active") {
+    if (barbershopHaircutsCount >= 4 && barbershop.subscription?.status !== "active") {
       throw new FreePlanHaircutLimitReachedError();
     }
 
-    const [haircut] = await db.insert(haircuts).values({ userId, name, priceInCents, durationInMinutes }).returning();
+    const [haircut] = await db
+      .insert(haircuts)
+      .values({ barbershopId, name, priceInCents, durationInMinutes })
+      .returning();
 
     if (!haircut) {
       throw new HaircutCreationFailedError();
@@ -47,16 +50,16 @@ export class HaircutService {
   }
 
   async update({
-    userId,
+    barbershopId,
     haircutId,
     name,
     isActive,
     priceInCents,
     durationInMinutes,
   }: UpdateHaircutInput): Promise<UpdateHaircutOutput> {
-    const [user, haircut] = await Promise.all([
-      db.query.users.findFirst({
-        where: { id: userId },
+    const [barbershop, haircut] = await Promise.all([
+      db.query.barbershops.findFirst({
+        where: { id: barbershopId },
         with: { subscription: true },
       }),
       db.query.haircuts.findFirst({
@@ -64,9 +67,9 @@ export class HaircutService {
       }),
     ]);
 
-    if (!user) {
+    if (!barbershop) {
       throw new AuthenticatedBarbershopNotFoundError();
-    } else if (user.subscription?.status !== "active") {
+    } else if (barbershop.subscription?.status !== "active") {
       throw new FreePlanHaircutUpdateError();
     }
 
@@ -74,7 +77,7 @@ export class HaircutService {
       throw new HaircutNotFoundError();
     }
 
-    const doesHaircutBelongToBarbershop = haircut.userId === userId;
+    const doesHaircutBelongToBarbershop = haircut.barbershopId === barbershopId;
     if (!doesHaircutBelongToBarbershop) {
       throw new HaircutDoesNotBelongToBarbershopError();
     }
@@ -82,7 +85,7 @@ export class HaircutService {
     const [updatedHaircut] = await db
       .update(haircuts)
       .set({ name, priceInCents, isActive, durationInMinutes })
-      .where(and(eq(haircuts.id, haircutId), eq(haircuts.userId, userId)))
+      .where(and(eq(haircuts.id, haircutId), eq(haircuts.barbershopId, barbershopId)))
       .returning();
 
     if (!updatedHaircut) {
@@ -92,17 +95,17 @@ export class HaircutService {
     return { haircut: updatedHaircut };
   }
 
-  async getDetails({ userId, haircutId }: GetHaircutDetailsInput): Promise<GetHaircutDetailsOutput> {
-    const [user, haircut] = await Promise.all([
-      db.query.users.findFirst({
-        where: { id: userId },
+  async getDetails({ barbershopId, haircutId }: GetHaircutDetailsInput): Promise<GetHaircutDetailsOutput> {
+    const [barbershop, haircut] = await Promise.all([
+      db.query.barbershops.findFirst({
+        where: { id: barbershopId },
       }),
       db.query.haircuts.findFirst({
         where: { id: haircutId },
       }),
     ]);
 
-    if (!user) {
+    if (!barbershop) {
       throw new AuthenticatedBarbershopNotFoundError();
     }
 
@@ -110,7 +113,7 @@ export class HaircutService {
       throw new HaircutNotFoundError();
     }
 
-    const doesHaircutBelongToBarbershop = haircut.userId === user.id;
+    const doesHaircutBelongToBarbershop = haircut.barbershopId === barbershop.id;
     if (!doesHaircutBelongToBarbershop) {
       throw new HaircutDoesNotBelongToBarbershopError();
     }
@@ -128,16 +131,16 @@ export class HaircutService {
     };
   }
 
-  async getCount({ userId }: GetHaircutsCountInput): Promise<GetHaircutsCountOutput> {
-    const haircutsCount = await db.$count(haircuts, eq(haircuts.userId, userId));
+  async getCount({ barbershopId }: GetHaircutsCountInput): Promise<GetHaircutsCountOutput> {
+    const haircutsCount = await db.$count(haircuts, eq(haircuts.barbershopId, barbershopId));
 
     return { haircutsCount };
   }
 
-  async getList({ userId, isActive }: GetHaircutsListInput): Promise<GetHaircutsListOutput> {
+  async getList({ barbershopId, isActive }: GetHaircutsListInput): Promise<GetHaircutsListOutput> {
     const haircuts = await db.query.haircuts.findMany({
       where: {
-        userId,
+        barbershopId,
         ...(isActive === undefined ? {} : { isActive }),
       },
       orderBy: { createdAt: "desc" },

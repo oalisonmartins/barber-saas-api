@@ -1,5 +1,5 @@
 export interface UpdateHaircutInput {
-  userId: string;
+  barbershopId: string;
   haircutId: string;
   name?: string;
   priceInCents?: number;
@@ -10,7 +10,7 @@ export interface UpdateHaircutInput {
 export interface UpdateHaircutOutput {
   haircut: {
     id: string;
-    userId: string;
+    barbershopId: string;
     name: string;
     priceInCents: number;
     durationInMinutes: number;
