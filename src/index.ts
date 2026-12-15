@@ -5,9 +5,9 @@ import { serializerCompiler, validatorCompiler } from "@fastify/type-provider-zo
 import Fastify from "fastify";
 import { errorHandler } from "./middlewares/error-handler";
 import { appointmentRoutes } from "./routes/appointment";
-import { barbershopRoutes } from "./routes/barbershop";
 import { haircutRoutes } from "./routes/haircut";
 import { subscriptionRoutes } from "./routes/subscription";
+import { userRoutes } from "./routes/user";
 
 const app = Fastify();
 
@@ -18,7 +18,7 @@ app.register(fastifyCors, {
   methods: ["GET", "HEAD", "PUT", "POST", "PATCH", "DELETE"],
 });
 
-app.register(barbershopRoutes);
+app.register(userRoutes);
 app.register(haircutRoutes);
 app.register(appointmentRoutes);
 app.register(subscriptionRoutes);

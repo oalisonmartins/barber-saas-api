@@ -1,5 +1,5 @@
 export interface GetHaircutsListInput {
-  barbershopId: string;
+  userId: string;
   isActive?: boolean;
 }
 

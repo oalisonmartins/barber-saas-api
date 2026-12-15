@@ -1,15 +1,14 @@
-export interface GetBarbershopDetailsInput {
-  barbershopId: string;
+export interface AuthUserInput {
+  email: string;
+  password: string;
 }
 
-export interface GetBarbershopDetailsOutput {
-  barbershop: {
+export interface AuthUserOutput {
+  accessToken: string;
+  user: {
     id: string;
     name: string;
     email: string;
-    address: string | null;
-    createdAt: Date;
-    updatedAt: Date;
     subscription: {
       id: string;
       status: string;

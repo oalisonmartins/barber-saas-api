@@ -4,8 +4,8 @@ import { AccessTokenSubjectMissingError } from "@/errors/application/auth/access
 import { AuthenticatedBarbershopNotFoundError } from "@/errors/application/barbershop/authenticated-barbershop-not-found-error";
 import { getJwtSecret } from "@/helpers/get-jwt-secret";
 
-export async function isAuthenticated(request: FastifyRequest, _reply: FastifyReply) {
-  const authorization = request.headers.authorization;
+export async function isAuthenticated(req: FastifyRequest, _reply: FastifyReply) {
+  const authorization = req.headers.authorization;
 
   if (!authorization) {
     throw new AuthenticatedBarbershopNotFoundError();
@@ -30,5 +30,5 @@ export async function isAuthenticated(request: FastifyRequest, _reply: FastifyRe
     throw new AccessTokenSubjectMissingError();
   }
 
-  request.barbershopId = payload.sub;
+  req.userId = payload.sub;
 }

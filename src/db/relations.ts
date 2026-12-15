@@ -3,13 +3,13 @@ import * as schema from "./schema";
 
 export const relations = defineRelations(schema, (r) => ({
   haircuts: {
-    barbershop: r.one.barbershops({
-      from: r.haircuts.barbershopId,
-      to: r.barbershops.id,
+    user: r.one.users({
+      from: r.haircuts.userId,
+      to: r.users.id,
     }),
     appointments: r.many.appointments(),
   },
-  barbershops: {
+  users: {
     haircuts: r.many.haircuts(),
     appointments: r.many.appointments(),
     subscription: r.one.subscriptions(),
@@ -19,15 +19,15 @@ export const relations = defineRelations(schema, (r) => ({
       from: r.appointments.haircutId,
       to: r.haircuts.id,
     }),
-    barbershop: r.one.barbershops({
-      from: r.appointments.barbershopId,
-      to: r.barbershops.id,
+    user: r.one.users({
+      from: r.appointments.userId,
+      to: r.users.id,
     }),
   },
   subscriptions: {
-    barbershop: r.one.barbershops({
-      from: r.subscriptions.barbershopId,
-      to: r.barbershops.id,
+    user: r.one.users({
+      from: r.subscriptions.userId,
+      to: r.users.id,
     }),
   },
 }));

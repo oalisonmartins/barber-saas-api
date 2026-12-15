@@ -15,19 +15,19 @@ export class AppointmentController {
   constructor(private readonly appointmentService: AppointmentService) {}
 
   async create(
-    request: FastifyRequest<{
+    req: FastifyRequest<{
       Body: CreateAppointmentBody;
     }>,
     reply: FastifyReply<{
       Reply: CreateAppointmentResponse;
     }>,
   ) {
-    const barbershopId = request.barbershopId;
+    const userId = req.userId;
 
-    const { haircutId, customerName, appointmentDate } = request.body;
+    const { haircutId, customerName, appointmentDate } = req.body;
 
     const { appointment } = await this.appointmentService.create({
-      barbershopId,
+      userId,
       haircutId,
       customerName,
       appointmentDate,
@@ -45,13 +45,13 @@ export class AppointmentController {
       Reply: UpdateAppointmentResponse;
     }>,
   ) {
-    const barbershopId = request.barbershopId;
+    const userId = request.userId;
 
     const { appointmentId } = request.params;
     const { status, customerName, haircutId, appointmentDate } = request.body;
 
     const { appointment } = await this.appointmentService.update({
-      barbershopId,
+      userId,
       appointmentId,
       appointmentDate,
       status,
@@ -70,11 +70,11 @@ export class AppointmentController {
       Reply: GetAppointmentsListResponse;
     }>,
   ) {
-    const barbershopId = request.barbershopId;
+    const userId = request.userId;
 
     const { status } = request.query;
 
-    const { appointments } = await this.appointmentService.getList({ barbershopId, status });
+    const { appointments } = await this.appointmentService.getList({ userId, status });
 
     return reply.status(200).send({ appointments });
   }

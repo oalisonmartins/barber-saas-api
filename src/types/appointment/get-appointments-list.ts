@@ -1,14 +1,14 @@
 import type { AppointmentStatus } from "@/enums/appointment";
 
 export interface GetAppointmentsListInput {
-  barbershopId: string;
+  userId: string;
   status?: AppointmentStatus;
 }
 
 export interface GetAppointmentsListOutput {
   appointments: Array<{
     id: string;
-    barbershopId: string;
+    userId: string;
     haircutId: string;
     customerName: string;
     status: AppointmentStatus | null;
