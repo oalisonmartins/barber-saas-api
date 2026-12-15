@@ -1,5 +1,5 @@
 export interface GetHaircutsCountInput {
-  userId: string;
+  barbershopId: string;
 }
 
 export interface GetHaircutsCountOutput {

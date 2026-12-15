@@ -1,5 +1,5 @@
 export interface GetSubscriptionInput {
-  userId: string;
+  barbershopId: string;
 }
 
 export interface GetSubscriptionOutput {

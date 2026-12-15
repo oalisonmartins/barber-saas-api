@@ -1,7 +1,7 @@
 import type { AppointmentStatus } from "@/enums/appointment";
 
 export interface CreateAppointmentInput {
-  userId: string;
+  barbershopId: string;
   haircutId: string;
   customerName: string;
   appointmentDate: Date;
