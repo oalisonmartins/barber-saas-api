@@ -18,21 +18,21 @@ import type { UpdateAppointmentInput, UpdateAppointmentOutput } from "@/types/ap
 
 export class AppointmentService {
   async create({
-    userId,
+    barbershopId,
     haircutId,
     customerName,
     appointmentDate,
   }: CreateAppointmentInput): Promise<CreateAppointmentOutput> {
-    const [haircutToSchedule, user] = await Promise.all([
+    const [haircutToSchedule, barbershop] = await Promise.all([
       db.query.haircuts.findFirst({
         where: { id: haircutId },
       }),
-      db.query.users.findFirst({
-        where: { id: userId },
+      db.query.barbershops.findFirst({
+        where: { id: barbershopId },
       }),
     ]);
 
-    if (!user) {
+    if (!barbershop) {
       throw new AuthenticatedBarbershopNotFoundError();
     }
 
@@ -40,7 +40,7 @@ export class AppointmentService {
       throw new HaircutNotFoundError();
     }
 
-    const doesHaircutBelongToBarbershop = haircutToSchedule.userId === user.id;
+    const doesHaircutBelongToBarbershop = haircutToSchedule.barbershopId === barbershop.id;
 
     if (!doesHaircutBelongToBarbershop) {
       throw new HaircutDoesNotBelongToBarbershopError();
@@ -64,7 +64,7 @@ export class AppointmentService {
 
     const sameDayAppointments = await db.query.appointments.findMany({
       where: {
-        userId,
+        barbershopId,
         date: date,
       },
       with: { haircut: { columns: { durationInMinutes: true } } },
@@ -76,7 +76,7 @@ export class AppointmentService {
 
     const [appointment] = await db
       .insert(appointments)
-      .values({ userId, haircutId, customerName, date, time })
+      .values({ barbershopId, haircutId, customerName, date, time })
       .returning();
 
     if (!appointment) {
@@ -98,23 +98,23 @@ export class AppointmentService {
   }
 
   async update({
-    userId,
+    barbershopId,
     haircutId,
     appointmentId,
     appointmentDate,
     customerName,
     status,
   }: UpdateAppointmentInput): Promise<UpdateAppointmentOutput> {
-    const [user, appointment] = await Promise.all([
-      db.query.users.findFirst({
-        where: { id: userId },
+    const [barbershop, appointment] = await Promise.all([
+      db.query.barbershops.findFirst({
+        where: { id: barbershopId },
       }),
       db.query.appointments.findFirst({
         where: { id: appointmentId },
       }),
     ]);
 
-    if (!user) {
+    if (!barbershop) {
       throw new AuthenticatedBarbershopNotFoundError();
     }
 
@@ -122,7 +122,7 @@ export class AppointmentService {
       throw new AppointmentNotFoundError();
     }
 
-    const doesAppointmentBelongToBarbershop = appointment.userId === user.id;
+    const doesAppointmentBelongToBarbershop = appointment.barbershopId === barbershop.id;
 
     if (!doesAppointmentBelongToBarbershop) {
       throw new AppointmentDoesNotBelongToBarbershopError();
@@ -141,7 +141,7 @@ export class AppointmentService {
       const haircut = await db.query.haircuts.findFirst({
         where: {
           id: haircutId ?? appointment.haircutId,
-          userId,
+          barbershopId,
         },
       });
 
@@ -155,7 +155,7 @@ export class AppointmentService {
 
       const sameDayAppointments = await db.query.appointments.findMany({
         where: {
-          userId,
+          barbershopId,
           date: date ?? appointment.date,
           id: { ne: appointment.id },
         },
@@ -170,7 +170,7 @@ export class AppointmentService {
     const [updatedAppointment] = await db
       .update(appointments)
       .set({ status, customerName, date, time, haircutId })
-      .where(and(eq(appointments.id, appointment.id), eq(appointments.userId, user.id)))
+      .where(and(eq(appointments.id, appointment.id), eq(appointments.barbershopId, barbershop.id)))
       .returning();
 
     if (!updatedAppointment) {
@@ -191,16 +191,16 @@ export class AppointmentService {
     };
   }
 
-  async getList({ userId, status }: GetAppointmentsListInput): Promise<GetAppointmentsListOutput> {
+  async getList({ barbershopId, status }: GetAppointmentsListInput): Promise<GetAppointmentsListOutput> {
     const appointments = await db.query.appointments.findMany({
       where: {
-        userId,
+        barbershopId,
         ...(status === undefined ? {} : { status }),
       },
       with: {
         haircut: {
           columns: {
-            userId: false,
+            barbershopId: false,
           },
         },
       },
